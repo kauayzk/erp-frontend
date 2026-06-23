@@ -85,7 +85,7 @@ export function Layout({ children }: LayoutProps) {
             <span className="bg-gradient-to-br from-orange-400 to-orange-600 p-1.5 rounded-lg text-white shadow-md shadow-orange-500/30">
               <ShoppingCart size={16} />
             </span>
-            <span>TCHUKA <span className="text-orange-500">IMPORT'S</span></span>
+            <span>THUKA <span className="text-orange-500">IMPORT'S</span></span>
           </h1>
         </div>
 

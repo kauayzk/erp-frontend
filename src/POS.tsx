@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from './services/api';
 import { ShoppingCart, Plus, Trash2, CheckCircle, Lock, Unlock, DollarSign, CreditCard, Package, BookOpen, Printer, X } from 'lucide-react';
-import { CurrencyInput } from './components/CurrencyInput';
-import { QuickPersonModal } from './components/QuickPersonModal';
 
 interface Product {
   id: string;
@@ -28,16 +26,16 @@ interface CashRegister {
 
 export function POS() {
   const [cashRegister, setCashRegister] = useState<CashRegister | null>(null);
-  const [initialBalance, setInitialBalance] = useState<number>(0);
-  const [finalBalance, setFinalBalance] = useState<number>(0);
+  const [initialBalance, setInitialBalance] = useState('');
+  const [finalBalance, setFinalBalance] = useState('');
   const [isClosingModal, setIsClosingModal] = useState(false);
   const [isSangriaModalOpen, setIsSangriaModalOpen] = useState(false);
-  const [sangriaAmount, setSangriaAmount] = useState<number>(0);
+  const [sangriaAmount, setSangriaAmount] = useState('');
   const [sangriaReason, setSangriaReason] = useState('');
   const [isThirdPartyModalOpen, setIsThirdPartyModalOpen] = useState(false);
   const [billTitle, setBillTitle] = useState('');
-  const [billAmount, setBillAmount] = useState<number>(0);
-  const [feeAmount, setFeeAmount] = useState<number>(2);
+  const [billAmount, setBillAmount] = useState('');
+  const [feeAmount, setFeeAmount] = useState('2.00');
 
   // Produtos e Carrinho
   const [products, setProducts] = useState<Product[]>([]);
@@ -50,12 +48,11 @@ export function POS() {
   const [clients, setClients] = useState<any[]>([]);
   const [fiados, setFiados] = useState<any[]>([]);
   const [selectedClientId, setSelectedClientId] = useState('');
-  const [showQuickClient, setShowQuickClient] = useState(false);
 
   // Melhorias POS
   const [discountType, setDiscountType] = useState<'PERCENT' | 'VALUE'>('VALUE');
-  const [discountValue, setDiscountValue] = useState<number>(0);
-  const [customerCash, setCustomerCash] = useState<number>(0);
+  const [discountValue, setDiscountValue] = useState('');
+  const [customerCash, setCustomerCash] = useState('');
 
   // Cupom Recibo Modal
   const [isReceiptModalOpen, setIsReceiptModalOpen] = useState(false);
@@ -94,13 +91,13 @@ export function POS() {
     try {
       await api.post(
         `/cash-registers/${cashRegister.id}/sangria`,
-        { amount: sangriaAmount, reason: sangriaReason },
+        { amount: Number(sangriaAmount), reason: sangriaReason },
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
       setSuccessMsg('Sangria realizada com sucesso!');
       setIsSangriaModalOpen(false);
-      setSangriaAmount(0);
+      setSangriaAmount('');
       setSangriaReason('');
       loadInitialData();
       setTimeout(() => setSuccessMsg(''), 3000);
@@ -117,15 +114,15 @@ export function POS() {
     try {
       await api.post(
         `/cash-registers/${cashRegister.id}/third-party-bill`,
-        { billTitle, billAmount, feeAmount },
+        { billTitle, billAmount: Number(billAmount), feeAmount: Number(feeAmount) },
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
       setSuccessMsg('Recebimento de conta registrado com sucesso!');
       setIsThirdPartyModalOpen(false);
       setBillTitle('');
-      setBillAmount(0);
-      setFeeAmount(2);
+      setBillAmount('');
+      setFeeAmount('2.00');
       loadInitialData();
       setTimeout(() => setSuccessMsg(''), 3000);
     } catch (err: any) {
@@ -139,11 +136,11 @@ export function POS() {
     try {
       const res = await api.post(
         '/cash-registers',
-        { initialBalance },
+        { initialBalance: Number(initialBalance) },
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setCashRegister(res.data);
-      setInitialBalance(0);
+      setInitialBalance('');
     } catch (err: any) {
       alert(err.response?.data?.error || 'Erro ao abrir caixa.');
     }
@@ -156,12 +153,12 @@ export function POS() {
     try {
       await api.put(
         `/cash-registers/${cashRegister.id}/close`,
-        { finalBalance },
+        { finalBalance: Number(finalBalance) },
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setCashRegister(null);
       setIsClosingModal(false);
-      setFinalBalance(0);
+      setFinalBalance('');
       setCart([]);
     } catch (err: any) {
       alert(err.response?.data?.error || 'Erro ao fechar caixa.');
@@ -268,9 +265,8 @@ export function POS() {
       setSuccessMsg('Venda concluída e baixada no estoque!');
       setCart([]);
       setSelectedClientId('');
-      setPaymentMethod('PIX');
-      setDiscountValue(0);
-      setCustomerCash(0);
+      setDiscountValue('');
+      setCustomerCash('');
       setIsReceiptModalOpen(true);
       loadInitialData();
       setTimeout(() => setSuccessMsg(''), 3500);
@@ -286,13 +282,13 @@ export function POS() {
 
   // Cálculos de desconto e troco
   const discountAmount = discountType === 'PERCENT'
-    ? cartTotal * ((discountValue || 0) / 100)
-    : (discountValue || 0);
+    ? cartTotal * (Number(discountValue || 0) / 100)
+    : Number(discountValue || 0);
 
   const finalTotal = Math.max(0, cartTotal - discountAmount);
 
-  const changeAmount = paymentMethod === 'CASH' && (customerCash || 0) > 0
-    ? Math.max(0, (customerCash || 0) - finalTotal)
+  const changeAmount = paymentMethod === 'CASH' && Number(customerCash) > 0
+    ? Math.max(0, Number(customerCash) - finalTotal)
     : 0;
 
   // Imprimir Cupom
@@ -317,11 +313,13 @@ export function POS() {
         <form onSubmit={handleOpenRegister} className="space-y-4 text-left">
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Troco Inicial (R$)</label>
-            <CurrencyInput
-              placeholder="0,00"
+            <input
+              type="number"
+              step="0.01"
+              placeholder="Ex: 50.00"
               className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold"
               value={initialBalance}
-              onChange={setInitialBalance}
+              onChange={(e) => setInitialBalance(e.target.value)}
               required
             />
           </div>
@@ -475,17 +473,14 @@ export function POS() {
           <div className="border-t border-slate-100 pt-4 mt-6 space-y-4">
             {/* Seleção do Cliente */}
             <div>
-              <div className="flex justify-between items-center mb-1.5">
-                <label className="block text-xs font-bold text-slate-500 uppercase flex items-center gap-2">
-                  <span>Cliente da Venda</span>
-                  {paymentMethod === 'FIADO' ? (
-                    <span className="text-rose-600 font-extrabold text-[9px] uppercase tracking-wider bg-rose-50 px-2 py-0.5 rounded-lg border border-rose-100">Obrigatório</span>
-                  ) : (
-                    <span className="text-slate-400 font-semibold text-[10px]">(Opcional)</span>
-                  )}
-                </label>
-                <button type="button" onClick={() => setShowQuickClient(true)} className="text-orange-500 bg-orange-50 hover:bg-orange-100 rounded p-0.5"><Plus size={14}/></button>
-              </div>
+              <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5 flex items-center justify-between">
+                <span>Cliente da Venda</span>
+                {paymentMethod === 'FIADO' ? (
+                  <span className="text-rose-600 font-extrabold text-[9px] uppercase tracking-wider bg-rose-50 px-2 py-0.5 rounded-lg border border-rose-100">Obrigatório</span>
+                ) : (
+                  <span className="text-slate-400 font-semibold text-[10px]">(Opcional)</span>
+                )}
+              </label>
               <select
                 className="w-full border border-slate-200 p-3 rounded-2xl bg-white text-slate-800 font-bold outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-xs"
                 value={selectedClientId}
@@ -507,7 +502,7 @@ export function POS() {
                 <select 
                   className="w-full border border-slate-200 p-2 rounded-xl bg-white text-slate-700 text-xs font-bold outline-none focus:border-orange-500"
                   value={discountType}
-                  onChange={(e) => { setDiscountType(e.target.value as any); setDiscountValue(0); }}
+                  onChange={(e) => { setDiscountType(e.target.value as any); setDiscountValue(''); }}
                 >
                   <option value="VALUE">R$ Fixo</option>
                   <option value="PERCENT">% Desc</option>
@@ -515,22 +510,13 @@ export function POS() {
               </div>
               <div className="col-span-2">
                 <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Valor Desconto</label>
-                {discountType === 'PERCENT' ? (
-                  <input 
-                    type="number"
-                    placeholder="0"
-                    className="w-full border border-slate-200 p-2 rounded-xl text-xs font-bold outline-none focus:border-orange-500 text-slate-700"
-                    value={discountValue}
-                    onChange={(e) => setDiscountValue(Number(e.target.value))}
-                  />
-                ) : (
-                  <CurrencyInput 
-                    className="w-full border border-slate-200 p-2 rounded-xl text-xs font-bold outline-none focus:border-orange-500 text-slate-700"
-                    value={discountValue}
-                    onChange={setDiscountValue}
-                    placeholder="0,00"
-                  />
-                )}
+                <input 
+                  type="number"
+                  placeholder="0.00"
+                  className="w-full border border-slate-200 p-2 rounded-xl text-xs font-bold outline-none focus:border-orange-500 text-slate-700"
+                  value={discountValue}
+                  onChange={(e) => setDiscountValue(e.target.value)}
+                />
               </div>
             </div>
 
@@ -560,11 +546,12 @@ export function POS() {
               <div className="grid grid-cols-2 gap-3 p-3.5 bg-slate-50 rounded-2xl border border-slate-100 animate-slide-up">
                 <div>
                   <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Valor Recebido (R$)</label>
-                  <CurrencyInput 
+                  <input 
+                    type="number"
+                    placeholder="0.00"
                     className="w-full border border-slate-200 p-2 rounded-xl text-sm font-black outline-none focus:border-orange-500 text-slate-700 bg-white"
                     value={customerCash}
-                    onChange={setCustomerCash}
-                    placeholder="0,00"
+                    onChange={(e) => setCustomerCash(e.target.value)}
                   />
                 </div>
                 <div>
@@ -616,11 +603,13 @@ export function POS() {
             <form onSubmit={handleCloseRegister} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase">Total em Gaveta (R$)</label>
-                <CurrencyInput
-                  placeholder="0,00"
+                <input
+                  type="number"
+                  step="0.01"
+                  placeholder="0.00"
                   className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none font-black text-lg focus:border-rose-500 focus:ring-2 focus:ring-rose-500/15 transition-all mt-1"
                   value={finalBalance}
-                  onChange={setFinalBalance}
+                  onChange={(e) => setFinalBalance(e.target.value)}
                   required
                 />
               </div>
@@ -644,11 +633,13 @@ export function POS() {
             <form onSubmit={handleSangria} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase">Valor da Retirada (R$) *</label>
-                <CurrencyInput
-                  placeholder="0,00"
+                <input
+                  type="number"
+                  step="0.01"
+                  placeholder="0.00"
                   className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none font-black text-lg focus:border-amber-500 focus:ring-2 focus:ring-amber-500/15 transition-all mt-1"
                   value={sangriaAmount}
-                  onChange={setSangriaAmount}
+                  onChange={(e) => setSangriaAmount(e.target.value)}
                   required
                 />
               </div>
@@ -696,22 +687,26 @@ export function POS() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-500 uppercase">Valor do Boleto (R$) *</label>
-                  <CurrencyInput
-                    placeholder="0,00"
+                  <input
+                    type="number"
+                    step="0.01"
+                    placeholder="0.00"
                     className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none font-bold text-sm focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all mt-1"
                     value={billAmount}
-                    onChange={setBillAmount}
+                    onChange={(e) => setBillAmount(e.target.value)}
                     required
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-slate-500 uppercase">Taxa de Serviço (R$)</label>
-                  <CurrencyInput
-                    placeholder="2,00"
+                  <input
+                    type="number"
+                    step="0.01"
+                    placeholder="2.00"
                     className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none font-bold text-emerald-600 text-sm focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all mt-1"
                     value={feeAmount}
-                    onChange={setFeeAmount}
+                    onChange={(e) => setFeeAmount(e.target.value)}
                   />
                 </div>
               </div>
@@ -756,7 +751,7 @@ export function POS() {
             <div className="font-mono text-xs text-slate-800 space-y-4 print:text-black">
               {/* Cabeçalho da Empresa */}
               <div className="text-center space-y-1">
-                <h4 className="font-black text-sm tracking-widest uppercase">TCHUKA IMPORT'S</h4>
+                <h4 className="font-black text-sm tracking-widest uppercase">THUKA IMPORT'S</h4>
                 <p className="text-[10px] text-slate-500">CNPJ: 12.345.678/0001-99</p>
                 <p className="text-[10px] text-slate-500">Rua Principal, 123 - Centro</p>
                 <div className="border-b border-dashed border-slate-300 my-2" />
@@ -853,18 +848,6 @@ export function POS() {
         </div>
       )}
 
-      {/* MODAL DE QUICK PERSON */}
-      {showQuickClient && (
-        <QuickPersonModal 
-          type="client" 
-          onClose={() => setShowQuickClient(false)} 
-          onSuccess={(newClient) => {
-            setClients([...clients, newClient]);
-            setSelectedClientId(newClient.id);
-            setShowQuickClient(false);
-          }} 
-        />
-      )}
     </div>
   );
 }

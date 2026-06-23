@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from './services/api';
 import { BookOpen, Search, DollarSign, Users, Clock, CheckCircle, X, ChevronRight, Phone, FileText } from 'lucide-react';
-import { CurrencyInput } from './components/CurrencyInput';
 
 interface PendingTransaction {
   id: string;
@@ -28,7 +27,7 @@ export function Fiados() {
   
   // Cashback / Cash Register context
   const [cashRegister, setCashRegister] = useState<any>(null);
-  const [partialAmount, setPartialAmount] = useState<number>(0);
+  const [partialAmount, setPartialAmount] = useState('');
 
   const loadData = async () => {
     setLoading(true);
@@ -84,7 +83,7 @@ export function Fiados() {
 
   const handlePayPartial = async () => {
     if (!selectedDebtor || !partialAmount) return;
-    const amount = partialAmount;
+    const amount = Number(partialAmount);
     if (amount <= 0) return;
 
     if (amount > selectedDebtor.totalDebt) {
@@ -99,7 +98,7 @@ export function Fiados() {
         { amount, cashRegisterId: cashRegister?.id || null },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      setPartialAmount(0);
+      setPartialAmount('');
       loadData();
     } catch (err: any) {
       alert(err.response?.data?.error || 'Erro ao registrar pagamento parcial.');
@@ -113,7 +112,7 @@ export function Fiados() {
 
   const handleCloseModal = () => {
     setSelectedDebtor(null);
-    setPartialAmount(0);
+    setPartialAmount('');
     setShowModal(false);
   };
 
@@ -272,16 +271,18 @@ export function Fiados() {
             <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 mb-4 flex-shrink-0">
               <h4 className="text-xs font-bold text-slate-500 uppercase mb-2">Recebimento Parcial</h4>
               <div className="flex gap-2">
-                <CurrencyInput
-                  placeholder="Valor R$ (Ex: 20,00)"
+                <input
+                  type="number"
+                  step="0.01"
+                  placeholder="Valor R$ (Ex: 20.00)"
                   className="w-full border border-slate-200 p-2.5 rounded-xl outline-none text-sm font-bold focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all bg-white"
                   value={partialAmount}
-                  onChange={setPartialAmount}
+                  onChange={(e) => setPartialAmount(e.target.value)}
                 />
                 <button
                   type="button"
                   onClick={handlePayPartial}
-                  disabled={!partialAmount || partialAmount <= 0}
+                  disabled={!partialAmount || Number(partialAmount) <= 0}
                   className="bg-orange-500 hover:bg-orange-600 disabled:bg-slate-200 disabled:text-slate-400 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs transition-all shadow-md shadow-orange-500/15 hover:shadow-orange-500/25 disabled:shadow-none shrink-0"
                 >
                   Receber Parcial
