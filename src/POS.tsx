@@ -756,7 +756,7 @@ export function POS() {
             <div className="font-mono text-xs text-slate-800 space-y-4 print:text-black">
               {/* Cabeçalho da Empresa */}
               <div className="text-center space-y-1">
-                <h4 className="font-black text-sm tracking-widest uppercase">THUKA IMPORT'S</h4>
+                <h4 className="font-black text-sm tracking-widest uppercase">TCHUKA IMPORT'S</h4>
                 <p className="text-[10px] text-slate-500">CNPJ: 12.345.678/0001-99</p>
                 <p className="text-[10px] text-slate-500">Rua Principal, 123 - Centro</p>
                 <div className="border-b border-dashed border-slate-300 my-2" />
