@@ -1,0 +1,220 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: #fafafa;
+    color: #1c1917;
+  }
+}
+
+/* Animations and Transitions */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(16px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Premium Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Custom Glassmorphism styles */
+.glass-card {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.orange-gradient-bg {
+  background: linear-gradient(135deg, #ff7e47 0%, #f97316 100%);
+}
+
+.orange-glow {
+  box-shadow: 0 10px 30px -10px rgba(249, 115, 22, 0.3);
+}
+
+.orange-glow-sm {
+  box-shadow: 0 4px 12px -2px rgba(249, 115, 22, 0.15);
+}
+
+:root {
+  --tooltip-bg: #ffffff;
+  --tooltip-border: #e2e8f0;
+  --tooltip-text: #1c1917;
+  --chart-grid: #f1f5f9;
+}
+
+/* ==========================================
+   DARK MODE OVERRIDES (Premium Slate Theme)
+   ========================================== */
+html.dark {
+  color-scheme: dark;
+  --tooltip-bg: #0f172a;
+  --tooltip-border: #1e293b;
+  --tooltip-text: #f8fafc;
+  --chart-grid: #1e293b;
+}
+
+.dark body {
+  background-color: #020617 !important; /* slate-950 */
+  color: #f8fafc !important; /* slate-50 */
+}
+
+/* Page content area background override */
+.dark .bg-gray-50,
+.dark .bg-slate-50 {
+  background-color: #020617 !important;
+}
+
+/* Card components */
+.dark .bg-white {
+  background-color: #0f172a !important; /* slate-900 */
+  border-color: #1e293b !important; /* slate-800 */
+}
+
+/* Header bar background override */
+.dark header.bg-white {
+  background-color: #0f172a !important;
+  border-color: #1e293b !important;
+}
+
+/* Text color overrides */
+.dark .text-slate-900,
+.dark .text-slate-850,
+.dark .text-slate-800,
+.dark .text-slate-950,
+.dark .text-gray-900,
+.dark .text-gray-800,
+.dark .text-slate-700 {
+  color: #f8fafc !important; /* slate-50 */
+}
+
+.dark .text-slate-600,
+.dark .text-slate-500,
+.dark .text-slate-400,
+.dark .text-gray-500 {
+  color: #94a3b8 !important; /* slate-400 */
+}
+
+/* Border overrides */
+.dark .border-slate-100,
+.dark .border-slate-200,
+.dark .border-gray-200,
+.dark .border-slate-200\/80 {
+  border-color: #1e293b !important; /* slate-800 */
+}
+
+/* Tables, lists, rows, dropdown list options */
+.dark thead tr.bg-slate-50,
+.dark thead tr {
+  background-color: #0f172a !important;
+  color: #94a3b8 !important;
+}
+
+.dark tr.border-b,
+.dark tr.border-t,
+.dark td,
+.dark th {
+  border-color: #1e293b !important;
+}
+
+.dark tr:hover {
+  background-color: #1e293b !important; /* slate-800 */
+}
+
+/* Lists and details block backgrounds */
+.dark .bg-slate-50\/50,
+.dark .bg-slate-50\/15 {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+}
+
+/* Pill tags and badges */
+.dark .bg-slate-100 {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+}
+
+/* Inputs, selectors, and dropdown selections */
+.dark input,
+.dark select,
+.dark textarea {
+  background-color: #020617 !important; /* slate-950 */
+  color: #f8fafc !important;
+  border-color: #1e293b !important; /* slate-800 */
+}
+
+.dark input:focus,
+.dark select:focus {
+  border-color: #f97316 !important;
+  box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.15) !important;
+}
+
+.dark select option {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+}
+
+/* Modal overlay background & cards override */
+.dark .fixed.bg-slate-950\/60 {
+  background-color: rgba(2, 6, 23, 0.8) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+.dark .fixed .bg-white {
+  background-color: #0f172a !important;
+  border-color: #1e293b !important;
+}
+
+/* Glassmorphism settings in dark mode */
+.dark .glass-card {
+  background: rgba(15, 23, 42, 0.85) !important;
+  border-color: rgba(30, 41, 59, 0.5) !important;
+  box-shadow: 0 10px 35px -12px rgba(0, 0, 0, 0.8) !important;
+}
+
+/* Dark Mode Scrollbars */
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155; /* slate-700 */
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569; /* slate-600 */
+}
