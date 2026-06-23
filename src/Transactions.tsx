@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { api } from './services/api';
 import { Receipt, Plus, Trash2, ArrowUpCircle, ArrowDownCircle, Building, User as UserIcon, Filter, Users } from 'lucide-react';
+import { CurrencyInput } from './components/CurrencyInput';
+import { QuickCategoryModal } from './components/QuickCategoryModal';
+import { QuickPersonModal } from './components/QuickPersonModal';
 
 interface Category {
     id: string;
@@ -36,11 +39,16 @@ export function Transactions() {
 
     // Form State
     const [title, setTitle] = useState('');
-    const [amount, setAmount] = useState('');
+    const [amount, setAmount] = useState<number>(0);
     const [type, setType] = useState<'income' | 'outcome'>('outcome');
     const [categoryId, setCategoryId] = useState('');
     const [clientId, setClientId] = useState('');
+    const [paymentMethod, setPaymentMethod] = useState('CASH');
     const [isPersonal, setIsPersonal] = useState(false);
+
+    // Quick Modals
+    const [showQuickCategory, setShowQuickCategory] = useState(false);
+    const [showQuickPerson, setShowQuickPerson] = useState(false);
 
     const loadData = async (selectedType = filterType) => {
         const token = localStorage.getItem('token');
@@ -76,20 +84,22 @@ export function Transactions() {
         try {
             await api.post('/transactions', {
                 title,
-                amount: Number(amount),
+                amount,
                 type,
                 categoryId: categoryId || null,
                 clientId: clientId || null,
+                paymentMethod,
                 isPersonal,
                 status: 'PAID'
             }, { headers: { Authorization: `Bearer ${token}` } });
 
             setIsModalOpen(false);
             setTitle('');
-            setAmount('');
+            setAmount(0);
             setType('outcome');
             setCategoryId('');
             setClientId('');
+            setPaymentMethod('CASH');
             setIsPersonal(false);
             loadData();
         } catch (error) {
@@ -246,10 +256,13 @@ export function Transactions() {
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Valor (R$) *</label>
-                                    <input type="number" step="0.01" className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" required />
+                                    <CurrencyInput className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold" value={amount} onChange={(val) => setAmount(val)} placeholder="0,00" required />
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Categoria</label>
+                                    <div className="flex justify-between items-center mb-1.5">
+                                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">Categoria</label>
+                                      <button type="button" onClick={() => setShowQuickCategory(true)} className="text-orange-500 bg-orange-50 hover:bg-orange-100 rounded p-0.5"><Plus size={14}/></button>
+                                    </div>
                                     <select className="w-full border border-slate-200 p-3.5 rounded-2xl bg-white text-slate-700 font-bold outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
                                         <option value="">Nenhuma</option>
                                         {categories.filter(c => c.type === type).map(cat => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
@@ -257,21 +270,36 @@ export function Transactions() {
                                 </div>
                             </div>
 
-                            <div>
-                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                                    {type === 'income' ? 'Cliente Relacionado' : 'Fornecedor Relacionado'}
-                                </label>
-                                <select 
-                                    className="w-full border border-slate-200 p-3.5 rounded-2xl bg-white text-slate-700 font-bold outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm" 
-                                    value={clientId} 
-                                    onChange={(e) => setClientId(e.target.value)}
-                                >
-                                    <option value="">Nenhum contato</option>
-                                    {type === 'income' 
-                                        ? clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)
-                                        : suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)
-                                    }
-                                </select>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <div className="flex justify-between items-center mb-1.5">
+                                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                                          {type === 'income' ? 'Cliente' : 'Fornecedor'}
+                                      </label>
+                                      <button type="button" onClick={() => setShowQuickPerson(true)} className="text-orange-500 bg-orange-50 hover:bg-orange-100 rounded p-0.5"><Plus size={14}/></button>
+                                    </div>
+                                    <select 
+                                        className="w-full border border-slate-200 p-3.5 rounded-2xl bg-white text-slate-700 font-bold outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm" 
+                                        value={clientId} 
+                                        onChange={(e) => setClientId(e.target.value)}
+                                    >
+                                        <option value="">Nenhum contato</option>
+                                        {type === 'income' 
+                                            ? clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)
+                                            : suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)
+                                        }
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Forma de Pagto</label>
+                                    <select className="w-full border border-slate-200 p-3.5 rounded-2xl bg-white text-slate-700 font-bold outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm" value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
+                                        <option value="CASH">Dinheiro (Caixa)</option>
+                                        <option value="PIX">PIX</option>
+                                        <option value="CREDIT">Cartão de Crédito</option>
+                                        <option value="DEBIT">Cartão de Débito</option>
+                                        <option value="TRANSFER">Transferência</option>
+                                    </select>
+                                </div>
                             </div>
 
                             <div className="p-4 border border-slate-200/60 rounded-2xl bg-slate-50/50 flex items-start gap-3">
@@ -289,6 +317,30 @@ export function Transactions() {
                         </form>
                     </div>
                 </div>
+            )}
+            {showQuickCategory && (
+              <QuickCategoryModal 
+                type={type} 
+                onClose={() => setShowQuickCategory(false)} 
+                onSuccess={(newCat) => {
+                  setCategories([...categories, newCat]);
+                  setCategoryId(newCat.id);
+                  setShowQuickCategory(false);
+                }} 
+              />
+            )}
+
+            {showQuickPerson && (
+              <QuickPersonModal 
+                type={type === 'income' ? 'client' : 'supplier'} 
+                onClose={() => setShowQuickPerson(false)} 
+                onSuccess={(newPerson) => {
+                  if (type === 'income') setClients([...clients, newPerson]);
+                  else setSuppliers([...suppliers, newPerson]);
+                  setClientId(newPerson.id);
+                  setShowQuickPerson(false);
+                }} 
+              />
             )}
         </div>
     );

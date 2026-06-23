@@ -4,6 +4,7 @@ import {
   Users, Building2, Plus, Trash2, Search,
   Phone, Mail, FileText, MapPin, X, UserPlus, Briefcase, Pencil
 } from 'lucide-react';
+import { CurrencyInput } from './components/CurrencyInput';
 
 interface Contact {
   id: string;
@@ -24,7 +25,7 @@ const emptyForm = {
   email: '',
   address: '',
   notes: '',
-  creditLimit: '500.00',
+  creditLimit: 500,
 };
 
 function getAuthHeaders() {
@@ -80,7 +81,7 @@ export default function Contacts() {
       email: contact.email || '',
       address: contact.address || '',
       notes: contact.notes || '',
-      creditLimit: String(contact.creditLimit ?? '500.00'),
+      creditLimit: Number(contact.creditLimit ?? 500),
     });
     setError('');
     setShowModal(true);
@@ -106,7 +107,7 @@ export default function Contacts() {
       address: form.address || null,
       ...(activeTab === 'clients' ? { 
         notes: form.notes || null,
-        creditLimit: Number(form.creditLimit || 0)
+        creditLimit: form.creditLimit || 0
       } : {}),
     };
 
@@ -464,13 +465,11 @@ export default function Contacts() {
                     <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                       Limite de Fiado (R$)
                     </label>
-                    <input
-                      type="number"
-                      step="0.01"
+                    <CurrencyInput
                       className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold"
-                      placeholder="Ex: 500.00"
+                      placeholder="500,00"
                       value={form.creditLimit}
-                      onChange={(e) => setForm({ ...form, creditLimit: e.target.value })}
+                      onChange={(val) => setForm({ ...form, creditLimit: val })}
                       required
                     />
                   </div>

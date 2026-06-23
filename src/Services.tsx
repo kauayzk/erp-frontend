@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { api } from './services/api';
-import { Copy, Printer, FileText, Book, CreditCard, Trash2, CheckCircle, Lock, MonitorPlay, BookOpen, DollarSign, X } from 'lucide-react';
+import { Copy, Printer, FileText, Book, CreditCard, Trash2, CheckCircle, Lock, MonitorPlay, BookOpen, DollarSign, X, Plus } from 'lucide-react';
+import { CurrencyInput } from './components/CurrencyInput';
+import { QuickPersonModal } from './components/QuickPersonModal';
 
 interface CashRegister {
   id: string;
@@ -28,18 +30,19 @@ export function Services() {
   
   // Custom Service
   const [customTitle, setCustomTitle] = useState('');
-  const [customAmount, setCustomAmount] = useState('');
+  const [customAmount, setCustomAmount] = useState<number>(0);
 
   // Clientes e Pagamento
   const [clients, setClients] = useState<any[]>([]);
   const [fiados, setFiados] = useState<any[]>([]);
   const [selectedClientId, setSelectedClientId] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('PIX');
+  const [showQuickClient, setShowQuickClient] = useState(false);
 
   // Melhorias Services
   const [discountType, setDiscountType] = useState<'PERCENT' | 'VALUE'>('VALUE');
-  const [discountValue, setDiscountValue] = useState('');
-  const [customerCash, setCustomerCash] = useState('');
+  const [discountValue, setDiscountValue] = useState<number>(0);
+  const [customerCash, setCustomerCash] = useState<number>(0);
 
   // Cupom Recibo Modal
   const [isReceiptModalOpen, setIsReceiptModalOpen] = useState(false);
@@ -83,13 +86,13 @@ export function Services() {
     setCart([...cart, { 
       id: Date.now().toString(), 
       name: customTitle, 
-      price: Number(customAmount), 
+      price: customAmount, 
       icon: CreditCard, 
       quantity: 1 
     }]);
     
     setCustomTitle('');
-    setCustomAmount('');
+    setCustomAmount(0);
   };
 
   const handleRemove = (id: string) => {
@@ -100,13 +103,13 @@ export function Services() {
 
   // Cálculos de desconto e troco
   const discountAmount = discountType === 'PERCENT'
-    ? cartTotal * (Number(discountValue || 0) / 100)
-    : Number(discountValue || 0);
+    ? cartTotal * ((discountValue || 0) / 100)
+    : (discountValue || 0);
 
   const finalTotal = Math.max(0, cartTotal - discountAmount);
 
-  const changeAmount = paymentMethod === 'CASH' && Number(customerCash) > 0
-    ? Math.max(0, Number(customerCash) - finalTotal)
+  const changeAmount = paymentMethod === 'CASH' && (customerCash || 0) > 0
+    ? Math.max(0, (customerCash || 0) - finalTotal)
     : 0;
 
   const handleCheckout = async () => {
@@ -161,8 +164,8 @@ export function Services() {
       setCart([]);
       setSelectedClientId('');
       setPaymentMethod('PIX');
-      setDiscountValue('');
-      setCustomerCash('');
+      setDiscountValue(0);
+      setCustomerCash(0);
       setIsReceiptModalOpen(true);
       loadData();
       setTimeout(() => setSuccessMsg(''), 3500);
@@ -242,13 +245,11 @@ export function Services() {
                   onChange={e => setCustomTitle(e.target.value)} 
                   required
                 />
-                <input 
-                  type="number" 
-                  step="0.01" 
-                  placeholder="Valor (R$)" 
+                <CurrencyInput 
                   className="w-full border border-slate-200 p-3 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold" 
                   value={customAmount} 
-                  onChange={e => setCustomAmount(e.target.value)} 
+                  onChange={setCustomAmount} 
+                  placeholder="0,00"
                   required
                 />
              </div>
@@ -287,14 +288,17 @@ export function Services() {
           <div className="space-y-4 pt-4 border-t border-slate-100">
             {/* Seleção de Cliente */}
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-500 uppercase flex items-center justify-between">
-                <span>Cliente da Venda</span>
-                {paymentMethod === 'FIADO' ? (
-                  <span className="text-rose-600 font-extrabold text-[9px] uppercase tracking-wider bg-rose-50 px-2 py-0.5 rounded-lg border border-rose-100">Obrigatório</span>
-                ) : (
-                  <span className="text-slate-400 font-semibold text-[10px]">(Opcional)</span>
-                )}
-              </label>
+              <div className="flex justify-between items-center mb-1.5">
+                <label className="block text-xs font-bold text-slate-500 uppercase flex items-center gap-2">
+                  <span>Cliente da Venda</span>
+                  {paymentMethod === 'FIADO' ? (
+                    <span className="text-rose-600 font-extrabold text-[9px] uppercase tracking-wider bg-rose-50 px-2 py-0.5 rounded-lg border border-rose-100">Obrigatório</span>
+                  ) : (
+                    <span className="text-slate-400 font-semibold text-[10px]">(Opcional)</span>
+                  )}
+                </label>
+                <button type="button" onClick={() => setShowQuickClient(true)} className="text-orange-500 bg-orange-50 hover:bg-orange-100 rounded p-0.5"><Plus size={14}/></button>
+              </div>
               <select
                 className="w-full border border-slate-200 p-2.5 rounded-2xl bg-white text-slate-800 font-bold outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-xs"
                 value={selectedClientId}
@@ -316,7 +320,7 @@ export function Services() {
                 <select 
                   className="w-full border border-slate-200 p-2 rounded-xl bg-white text-slate-700 text-xs font-bold outline-none focus:border-orange-500"
                   value={discountType}
-                  onChange={(e) => { setDiscountType(e.target.value as any); setDiscountValue(''); }}
+                  onChange={(e) => { setDiscountType(e.target.value as any); setDiscountValue(0); }}
                 >
                   <option value="VALUE">R$ Fixo</option>
                   <option value="PERCENT">% Desc</option>
@@ -324,13 +328,22 @@ export function Services() {
               </div>
               <div className="col-span-2">
                 <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Valor Desconto</label>
-                <input 
-                  type="number"
-                  placeholder="0.00"
-                  className="w-full border border-slate-200 p-2 rounded-xl text-xs font-bold outline-none focus:border-orange-500 text-slate-700"
-                  value={discountValue}
-                  onChange={(e) => setDiscountValue(e.target.value)}
-                />
+                {discountType === 'PERCENT' ? (
+                  <input 
+                    type="number"
+                    placeholder="0"
+                    className="w-full border border-slate-200 p-2 rounded-xl text-xs font-bold outline-none focus:border-orange-500 text-slate-700"
+                    value={discountValue}
+                    onChange={(e) => setDiscountValue(Number(e.target.value))}
+                  />
+                ) : (
+                  <CurrencyInput 
+                    className="w-full border border-slate-200 p-2 rounded-xl text-xs font-bold outline-none focus:border-orange-500 text-slate-700"
+                    value={discountValue}
+                    onChange={setDiscountValue}
+                    placeholder="0,00"
+                  />
+                )}
               </div>
             </div>
 
@@ -361,12 +374,11 @@ export function Services() {
               <div className="grid grid-cols-2 gap-3 p-3.5 bg-slate-50 rounded-2xl border border-slate-100 animate-slide-up">
                 <div>
                   <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Valor Recebido (R$)</label>
-                  <input 
-                    type="number"
-                    placeholder="0.00"
+                  <CurrencyInput 
                     className="w-full border border-slate-200 p-2 rounded-xl text-sm font-black outline-none focus:border-orange-500 text-slate-700 bg-white"
                     value={customerCash}
-                    onChange={(e) => setCustomerCash(e.target.value)}
+                    onChange={setCustomerCash}
+                    placeholder="0,00"
                   />
                 </div>
                 <div>
@@ -523,6 +535,18 @@ export function Services() {
 
           </div>
         </div>
+      )}
+
+      {showQuickClient && (
+        <QuickPersonModal 
+          type="client" 
+          onClose={() => setShowQuickClient(false)} 
+          onSuccess={(newClient) => {
+            setClients([...clients, newClient]);
+            setSelectedClientId(newClient.id);
+            setShowQuickClient(false);
+          }} 
+        />
       )}
     </div>
   );

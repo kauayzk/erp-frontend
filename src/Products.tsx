@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { api } from './services/api';
 import { Plus, Trash2, Package, Search, AlertCircle, Pencil } from 'lucide-react';
+import { CurrencyInput } from './components/CurrencyInput';
+import { QuickCategoryModal } from './components/QuickCategoryModal';
+import { QuickPersonModal } from './components/QuickPersonModal';
 
 interface Category {
   id: string;
@@ -39,13 +42,17 @@ export function Products() {
   const [name, setName] = useState('');
   const [internalCode, setInternalCode] = useState('');
   const [barcode, setBarcode] = useState('');
-  const [costPrice, setCostPrice] = useState('');
-  const [salePrice, setSalePrice] = useState('');
+  const [costPrice, setCostPrice] = useState<number>(0);
+  const [salePrice, setSalePrice] = useState<number>(0);
   const [stockQuantity, setStockQuantity] = useState('');
   const [minStock, setMinStock] = useState('5');
   const [location, setLocation] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [supplierId, setSupplierId] = useState('');
+
+  // Quick Modals
+  const [showQuickCategory, setShowQuickCategory] = useState(false);
+  const [showQuickSupplier, setShowQuickSupplier] = useState(false);
 
   const loadData = async () => {
     const token = localStorage.getItem('token');
@@ -72,8 +79,8 @@ export function Products() {
     setName(product.name);
     setInternalCode(product.internalCode || '');
     setBarcode(product.barcode || '');
-    setCostPrice(String(product.costPrice));
-    setSalePrice(String(product.salePrice));
+    setCostPrice(Number(product.costPrice));
+    setSalePrice(Number(product.salePrice));
     setStockQuantity(String(product.stockQuantity));
     setMinStock(String(product.minStock));
     setLocation(product.location || '');
@@ -87,8 +94,8 @@ export function Products() {
     setName('');
     setInternalCode('');
     setBarcode('');
-    setCostPrice('');
-    setSalePrice('');
+    setCostPrice(0);
+    setSalePrice(0);
     setStockQuantity('');
     setMinStock('5');
     setLocation('');
@@ -105,8 +112,8 @@ export function Products() {
       name,
       internalCode: internalCode || null,
       barcode: barcode || null,
-      costPrice: Number(costPrice),
-      salePrice: Number(salePrice),
+      costPrice,
+      salePrice,
       stockQuantity: Number(stockQuantity),
       minStock: Number(minStock),
       location: location || null,
@@ -157,8 +164,8 @@ export function Products() {
   const lowStockCount = products.filter((p) => p.stockQuantity <= p.minStock).length;
 
   // Calculadoras em tempo real de Markup e Margin para o Form
-  const cost = Number(costPrice) || 0;
-  const sale = Number(salePrice) || 0;
+  const cost = costPrice || 0;
+  const sale = salePrice || 0;
   const markup = cost > 0 ? ((sale - cost) / cost) * 100 : 0;
   const margin = sale > 0 ? ((sale - cost) / sale) * 100 : 0;
 
@@ -307,25 +314,21 @@ export function Products() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Preço de Custo *</label>
-                  <input 
-                    type="number" 
-                    step="0.01" 
+                  <CurrencyInput 
                     className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold" 
                     value={costPrice} 
-                    onChange={(e) => setCostPrice(e.target.value)} 
-                    placeholder="0.00"
+                    onChange={setCostPrice} 
+                    placeholder="0,00"
                     required 
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Preço de Venda *</label>
-                  <input 
-                    type="number" 
-                    step="0.01" 
+                  <CurrencyInput 
                     className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold" 
                     value={salePrice} 
-                    onChange={(e) => setSalePrice(e.target.value)} 
-                    placeholder="0.00"
+                    onChange={setSalePrice} 
+                    placeholder="0,00"
                     required 
                   />
                 </div>
@@ -375,7 +378,10 @@ export function Products() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Categoria</label>
+                  <div className="flex justify-between items-center mb-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">Categoria</label>
+                    <button type="button" onClick={() => setShowQuickCategory(true)} className="text-orange-500 bg-orange-50 hover:bg-orange-100 rounded p-0.5"><Plus size={14}/></button>
+                  </div>
                   <select 
                     className="w-full border border-slate-200 p-3.5 rounded-2xl bg-white text-slate-800 font-bold outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm" 
                     value={categoryId} 
@@ -386,7 +392,10 @@ export function Products() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Fornecedor</label>
+                  <div className="flex justify-between items-center mb-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">Fornecedor</label>
+                    <button type="button" onClick={() => setShowQuickSupplier(true)} className="text-orange-500 bg-orange-50 hover:bg-orange-100 rounded p-0.5"><Plus size={14}/></button>
+                  </div>
                   <select 
                     className="w-full border border-slate-200 p-3.5 rounded-2xl bg-white text-slate-800 font-bold outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm" 
                     value={supplierId} 
@@ -416,6 +425,30 @@ export function Products() {
             </form>
           </div>
         </div>
+      )}
+
+      {showQuickCategory && (
+        <QuickCategoryModal 
+          type="outcome" 
+          onClose={() => setShowQuickCategory(false)} 
+          onSuccess={(newCat) => {
+            setCategories([...categories, newCat]);
+            setCategoryId(newCat.id);
+            setShowQuickCategory(false);
+          }} 
+        />
+      )}
+
+      {showQuickSupplier && (
+        <QuickPersonModal 
+          type="supplier" 
+          onClose={() => setShowQuickSupplier(false)} 
+          onSuccess={(newSup) => {
+            setSuppliers([...suppliers, newSup]);
+            setSupplierId(newSup.id);
+            setShowQuickSupplier(false);
+          }} 
+        />
       )}
     </div>
   );
