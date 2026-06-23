@@ -20,6 +20,7 @@ const Transactions = (TransactionsModule as any).Transactions || (TransactionsMo
 
 import { Register } from './Register';
 import Contacts from './Contacts';
+import { AdminDashboard } from './AdminDashboard';
 
 import { ShoppingBag, Check, Sparkles } from 'lucide-react';
 
@@ -209,6 +210,7 @@ function App() {
         <Route path="/transacoes" element={<Layout><Transactions /></Layout>} />
         <Route path="/contas" element={<Layout><Bills /></Layout>} />
         <Route path="/fiados" element={<Layout><Fiados /></Layout>} />
+        <Route path="/admin" element={<Layout><AdminDashboard /></Layout>} />
       </Routes>
     </BrowserRouter>
   );

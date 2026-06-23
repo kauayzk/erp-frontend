@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { LayoutDashboard, Receipt, Tags, LogOut, User as UserIcon, Package, ShoppingCart, MonitorPlay, Users, Calendar, BookOpen, Sun, Moon } from 'lucide-react';
+import { LayoutDashboard, Receipt, Tags, LogOut, User as UserIcon, Package, ShoppingCart, MonitorPlay, Users, Calendar, BookOpen, Sun, Moon, ShieldAlert } from 'lucide-react';
 import { api } from '../services/api';
 
 interface LayoutProps {
@@ -11,6 +11,7 @@ export function Layout({ children }: LayoutProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const [userName, setUserName] = useState('');
+  const [userRole, setUserRole] = useState('');
 
   // Dark Mode state
   const [darkMode, setDarkMode] = useState(() => {
@@ -32,14 +33,29 @@ export function Layout({ children }: LayoutProps) {
     const token = localStorage.getItem('token');
     if (token) {
       api.get('/perfil', { headers: { Authorization: `Bearer ${token}` } })
-        .then(res => setUserName(res.data.name))
+        .then(res => {
+          setUserName(res.data.name);
+          setUserRole(res.data.role);
+        })
         .catch(() => handleLogout());
     }
   }, []);
 
   const handleLogout = () => {
     localStorage.removeItem('token');
+    localStorage.removeItem('devToken');
     navigate('/');
+  };
+
+  const isImpersonating = !!localStorage.getItem('devToken');
+
+  const restoreDevSession = () => {
+    const devToken = localStorage.getItem('devToken');
+    if (devToken) {
+      localStorage.setItem('token', devToken);
+      localStorage.removeItem('devToken');
+      window.location.href = '/admin';
+    }
   };
 
   // Array de menus corrigido (sem repetições)
@@ -54,6 +70,10 @@ export function Layout({ children }: LayoutProps) {
     { title: 'Serviços Rápidos', icon: MonitorPlay, path: '/servicos' },
     { title: 'Clientes e Fornecedores', icon: Users, path: '/contatos' },
   ];
+
+  if (userRole === 'DEV') {
+    menuItems.push({ title: 'Painel Admin', icon: ShieldAlert, path: '/admin' });
+  }
 
   return (
     <div className="flex h-screen bg-gray-50 dark:bg-slate-950 font-sans text-gray-900 dark:text-slate-100 transition-colors duration-200">
@@ -106,6 +126,18 @@ export function Layout({ children }: LayoutProps) {
 
       {/* ÁREA PRINCIPAL (Header + Conteúdo) */}
       <main className="flex-1 flex flex-col overflow-hidden">
+        
+        {isImpersonating && (
+          <div className="bg-gradient-to-r from-rose-500 to-red-600 text-white px-8 py-3 flex justify-between items-center z-20 shadow-md animate-slide-down">
+            <div className="flex items-center gap-2 font-bold text-sm">
+              <ShieldAlert size={18} className="animate-pulse" />
+              <span>Acesso de Suporte: Você está na conta do cliente "{userName}".</span>
+            </div>
+            <button onClick={restoreDevSession} className="bg-white text-rose-600 px-4 py-1.5 rounded-lg text-xs font-black shadow-sm hover:bg-rose-50 transition-colors">
+              Encerrar Acesso e Voltar
+            </button>
+          </div>
+        )}
 
         {/* HEADER */}
         <header className="h-16 bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-slate-800 flex items-center justify-end px-8 shadow-sm z-10 transition-colors duration-200">
