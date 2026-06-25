@@ -22,7 +22,7 @@ import { Register } from './Register';
 import Contacts from './Contacts';
 import { AdminDashboard } from './AdminDashboard';
 
-import { ShoppingBag, Check, Sparkles } from 'lucide-react';
+import { Smartphone, Check, Sparkles } from 'lucide-react';
 
 function Login() {
   const [email, setEmail] = useState('');
@@ -65,9 +65,9 @@ function Login() {
         <div className="hidden lg:flex lg:w-1/2 p-16 flex-col justify-between">
           <div className="flex items-center gap-3 animate-fade-in">
             <div className="w-12 h-12 bg-gradient-to-br from-orange-400 to-orange-600 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-orange-500/30">
-              <ShoppingBag size={24} />
+              <Smartphone size={24} />
             </div>
-            <span className="font-black text-2xl tracking-wider text-slate-900 dark:text-white">THUKA <span className="text-orange-500">IMPORT'S</span></span>
+            <span className="font-black text-2xl tracking-wider text-slate-900 dark:text-white">TCHUKA <span className="text-orange-500">IMPORT'S</span></span>
           </div>
 
           <div className="space-y-8 max-w-xl animate-slide-up" style={{ animationDelay: '0.2s' }}>
@@ -101,7 +101,7 @@ function Login() {
           </div>
 
           <div className="text-sm text-slate-500 font-medium animate-fade-in" style={{ animationDelay: '0.4s' }}>
-            © {new Date().getFullYear()} Thuka Import's. Transformando negócios.
+            © {new Date().getFullYear()} Tchuka Import's. Transformando negócios.
           </div>
         </div>
 
@@ -112,9 +112,9 @@ function Login() {
             {/* Mobile Header */}
             <div className="flex flex-col items-center mb-10 lg:hidden">
               <div className="w-16 h-16 bg-gradient-to-br from-orange-400 to-orange-600 rounded-3xl flex items-center justify-center text-white shadow-xl shadow-orange-500/30 mb-4">
-                <ShoppingBag size={32} />
+                <Smartphone size={32} />
               </div>
-              <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">THUKA <span className="text-orange-500">IMPORT'S</span></h1>
+              <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">TCHUKA <span className="text-orange-500">IMPORT'S</span></h1>
               <p className="text-slate-500 dark:text-slate-400 text-sm font-medium mt-1">Bem-vindo de volta ao seu painel.</p>
             </div>
 
@@ -140,7 +140,7 @@ function Login() {
                   </label>
                   <input
                     type="email"
-                    placeholder="contato@thuka.com"
+                    placeholder="contato@tchuka.com"
                     className="w-full bg-slate-50/50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all text-sm font-semibold text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}

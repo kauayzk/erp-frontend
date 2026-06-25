@@ -53,7 +53,7 @@ export function Register() {
           </div>
           <div>
             <h1 className="text-3xl font-black text-white tracking-tight">CRIAR <span className="text-orange-500">CONTA</span></h1>
-            <p className="text-slate-400 text-xs font-semibold uppercase tracking-wider mt-1">Acesso ao Painel THUKA IMPORT'S</p>
+            <p className="text-slate-400 text-xs font-semibold uppercase tracking-wider mt-1">Acesso ao Painel TCHUKA IMPORT'S</p>
           </div>
         </div>
 
@@ -91,7 +91,7 @@ export function Register() {
             </label>
             <input
               type="email"
-              placeholder="seuemail@thuka.com"
+              placeholder="seuemail@tchuka.com"
               className="w-full bg-slate-900 border border-slate-800 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold text-white placeholder-slate-650"
               value={email}
               onChange={(e) => setEmail(e.target.value)}

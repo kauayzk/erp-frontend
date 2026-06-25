@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { LayoutDashboard, Receipt, Tags, LogOut, User as UserIcon, Package, ShoppingCart, MonitorPlay, Users, Calendar, BookOpen, Sun, Moon, ShieldAlert } from 'lucide-react';
+import { LayoutDashboard, Receipt, Tags, LogOut, User as UserIcon, Package, ShoppingCart, Smartphone, MonitorPlay, Users, Calendar, BookOpen, Sun, Moon, ShieldAlert } from 'lucide-react';
 import { api } from '../services/api';
 
 interface LayoutProps {
@@ -83,9 +83,9 @@ export function Layout({ children }: LayoutProps) {
         <div className="p-6 border-b border-slate-900">
           <h1 className="text-lg font-black text-white tracking-wider flex items-center gap-2">
             <span className="bg-gradient-to-br from-orange-400 to-orange-600 p-1.5 rounded-lg text-white shadow-md shadow-orange-500/30">
-              <ShoppingCart size={16} />
+              <Smartphone size={16} />
             </span>
-            <span>THUKA <span className="text-orange-500">IMPORT'S</span></span>
+            <span>TCHUKA <span className="text-orange-500">IMPORT'S</span></span>
           </h1>
         </div>
 
