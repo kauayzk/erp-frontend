@@ -4,6 +4,7 @@ import { Users, DollarSign, Activity, Trash2, AlertTriangle, User as UserIcon, E
 
 interface SystemStats {
   totalUsers: number;
+  totalOrganizations: number;
   totalSalesVolume: number;
   totalTransactionsVolume: number;
 }
@@ -14,6 +15,7 @@ interface User {
   email: string;
   role: string;
   createdAt: string;
+  organization?: { name: string; plan: string; subscriptionStatus: string } | null;
   _count: {
     products: number;
     clients: number;
@@ -51,14 +53,17 @@ export function AdminDashboard() {
     fetchAdminData();
   }, []);
 
-  const handleDeleteUser = async (id: string, name: string) => {
-    if (!window.confirm(`ATENÇÃO: Você está prestes a apagar a conta de "${name}". Isso deletará TODOS os produtos, vendas e clientes dessa loja. Deseja continuar?`)) {
+  const handleDeleteUser = async (user: User) => {
+    const warning = user.role === 'OWNER'
+      ? `ATENÇÃO: excluir ${user.name} também excluirá definitivamente a empresa ${user.organization?.name || ''} e seus dados. Deseja continuar?`
+      : `Remover o colaborador ${user.name}? O histórico financeiro será preservado e transferido ao responsável da empresa.`;
+    if (!window.confirm(warning)) {
       return;
     }
 
     try {
       const token = localStorage.getItem('token');
-      await api.delete(`/admin/users/${id}`, { headers: { Authorization: `Bearer ${token}` } });
+      await api.delete(`/admin/users/${user.id}`, { headers: { Authorization: `Bearer ${token}` } });
       alert('Usuário apagado com sucesso.');
       fetchAdminData();
     } catch (error) {
@@ -71,12 +76,12 @@ export function AdminDashboard() {
     try {
       const token = localStorage.getItem('token');
       const response = await api.post(`/admin/impersonate/${id}`, {}, { headers: { Authorization: `Bearer ${token}` } });
-      
+
       // Save DEV token before overwriting
       localStorage.setItem('devToken', token as string);
       // Impersonate
       localStorage.setItem('token', response.data.token);
-      
+
       alert(`Você agora está acessando a conta de "${name}".`);
       window.location.href = '/dashboard';
     } catch (error) {
@@ -88,7 +93,7 @@ export function AdminDashboard() {
   if (loading) {
     return (
       <div className="flex h-full items-center justify-center">
-        <div className="w-10 h-10 border-4 border-slate-200 border-t-orange-500 rounded-full animate-spin" />
+        <div className="w-10 h-10 border-4 border-slate-200 border-t-emerald-500 rounded-full animate-spin" />
       </div>
     );
   }
@@ -110,8 +115,8 @@ export function AdminDashboard() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl shadow-sm">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-1">Lojas / Usuários</p>
-              <h3 className="text-4xl font-black text-slate-900 dark:text-white">{stats?.totalUsers || 0}</h3>
+              <p className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-1">Empresas / Usuários</p>
+              <h3 className="text-4xl font-black text-slate-900 dark:text-white">{stats?.totalOrganizations || 0} / {stats?.totalUsers || 0}</h3>
             </div>
             <div className="p-3 bg-blue-50 dark:bg-blue-500/10 text-blue-600 rounded-xl">
               <Users size={24} />
@@ -175,6 +180,7 @@ export function AdminDashboard() {
                       <div>
                         <p className="font-bold text-slate-900 dark:text-white">{user.name}</p>
                         <p className="text-sm text-slate-500">{user.email}</p>
+                        {user.organization && <p className="text-xs text-emerald-600 font-bold">{user.organization.name} · {user.organization.plan}</p>}
                       </div>
                     </div>
                   </td>
@@ -198,7 +204,7 @@ export function AdminDashboard() {
                           <ExternalLink size={20} />
                         </button>
                         <button
-                          onClick={() => handleDeleteUser(user.id, user.name)}
+                          onClick={() => handleDeleteUser(user)}
                           className="p-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-lg transition-colors"
                           title="Apagar Empresa"
                         >

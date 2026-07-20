@@ -54,7 +54,7 @@ export function Bills() {
     return (
         <div className="max-w-6xl mx-auto space-y-6 animate-fade-in">
             <div className="flex items-center gap-3">
-              <div className="bg-orange-50 p-3 rounded-2xl text-orange-600 border border-orange-100">
+              <div className="bg-emerald-50 p-3 rounded-2xl text-emerald-600 border border-emerald-100">
                 <Calendar size={24} />
               </div>
               <div>
@@ -80,8 +80,8 @@ export function Bills() {
                                             {/* Vencimento e Fluxo */}
                                             <div className="flex items-center gap-3 shrink-0">
                                                 <span className={`px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider border ${
-                                                    overdue 
-                                                        ? 'bg-rose-50 text-rose-700 border-rose-100 dark:bg-rose-500/10 dark:text-rose-400 dark:border-rose-500/20 animate-pulse' 
+                                                    overdue
+                                                        ? 'bg-rose-50 text-rose-700 border-rose-100 dark:bg-rose-500/10 dark:text-rose-400 dark:border-rose-500/20 animate-pulse'
                                                         : 'bg-amber-50 text-amber-700 border-amber-100 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20'
                                                 }`}>
                                                     {formatDate(bill.dueDate)} {overdue && '(Atrasada)'}
