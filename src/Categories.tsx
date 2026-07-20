@@ -47,7 +47,7 @@ export function Categories() {
   const handleDelete = async (id: string) => {
     const confirmDelete = window.confirm('Apagar esta categoria?');
     if (!confirmDelete) return;
-    
+
     const token = localStorage.getItem('token');
     try {
       await api.delete(`/categories/${id}`, {
@@ -61,10 +61,10 @@ export function Categories() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 animate-fade-in">
-      
+
       {/* CABEÇALHO */}
       <div className="flex items-center gap-3">
-        <div className="bg-orange-50 p-3 rounded-2xl text-orange-600 border border-orange-100">
+        <div className="bg-emerald-50 p-3 rounded-2xl text-emerald-600 border border-emerald-100">
           <Tags size={24} />
         </div>
         <div>
@@ -82,7 +82,7 @@ export function Categories() {
             <input
               type="text"
               placeholder="Ex: Vendas, Salários, Infraestrutura..."
-              className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold"
+              className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm font-semibold"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               required
@@ -91,7 +91,7 @@ export function Categories() {
           <div className="w-full sm:w-48">
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Tipo</label>
             <select
-              className="w-full border border-slate-200 p-3.5 rounded-2xl bg-white text-slate-850 font-bold outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm"
+              className="w-full border border-slate-200 p-3.5 rounded-2xl bg-white text-slate-850 font-bold outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm"
               value={newType}
               onChange={(e) => setNewType(e.target.value as 'income' | 'outcome')}
             >
@@ -101,7 +101,7 @@ export function Categories() {
           </div>
           <button
             type="submit"
-            className="w-full sm:w-auto bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-6 py-3.5 rounded-2xl font-extrabold shadow-lg shadow-orange-500/20 hover:shadow-orange-500/35 transition-all transform hover:-translate-y-0.5 active:translate-y-0 text-sm flex items-center justify-center gap-1.5"
+            className="w-full sm:w-auto bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white px-6 py-3.5 rounded-2xl font-extrabold shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/35 transition-all transform hover:-translate-y-0.5 active:translate-y-0 text-sm flex items-center justify-center gap-1.5"
           >
             <Plus size={18} />
             Adicionar

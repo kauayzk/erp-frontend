@@ -171,7 +171,7 @@ export function Products() {
         </div>
         <button
           onClick={() => setIsModalOpen(true)}
-          className="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-5 py-3 rounded-2xl font-extrabold shadow-lg shadow-orange-500/20 hover:shadow-orange-500/35 transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-2 text-sm"
+          className="bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white px-5 py-3 rounded-2xl font-extrabold shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/35 transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-2 text-sm"
         >
           <Plus size={18} />
           Novo Produto
@@ -250,7 +250,7 @@ export function Products() {
                       </td>
                       <td className="p-4 pr-6 text-right">
                         <div className="flex justify-end gap-1.5">
-                          <button onClick={() => handleOpenEditModal(product)} className="text-slate-400 hover:text-orange-500 p-2 rounded-xl transition-all" title="Editar"><Pencil size={15} /></button>
+                          <button onClick={() => handleOpenEditModal(product)} className="text-slate-400 hover:text-emerald-500 p-2 rounded-xl transition-all" title="Editar"><Pencil size={15} /></button>
                           <button onClick={() => handleDelete(product.id)} className="text-slate-400 hover:text-rose-600 p-2 rounded-xl transition-all" title="Excluir"><Trash2 size={15} /></button>
                         </div>
                       </td>
@@ -267,38 +267,38 @@ export function Products() {
         <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in">
           <div className="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-lg overflow-y-auto max-h-[90vh] animate-scale-in border border-slate-100">
             <h2 className="text-2xl font-black mb-6 text-slate-900 tracking-tight">{editingProductId ? 'Editar Produto' : 'Novo Produto'}</h2>
-            
+
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nome do Produto *</label>
-                <input 
-                  type="text" 
-                  className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold" 
-                  value={name} 
-                  onChange={(e) => setName(e.target.value)} 
+                <input
+                  type="text"
+                  className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm font-semibold"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
                   placeholder="Ex: Caderno Espiral 96 Fls"
-                  required 
+                  required
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Código Interno</label>
-                  <input 
-                    type="text" 
-                    className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold" 
-                    value={internalCode} 
-                    onChange={(e) => setInternalCode(e.target.value)} 
+                  <input
+                    type="text"
+                    className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm font-semibold"
+                    value={internalCode}
+                    onChange={(e) => setInternalCode(e.target.value)}
                     placeholder="Ex: CAD096"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Código de Barras</label>
-                  <input 
-                    type="text" 
-                    className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold" 
-                    value={barcode} 
-                    onChange={(e) => setBarcode(e.target.value)} 
+                  <input
+                    type="text"
+                    className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm font-semibold"
+                    value={barcode}
+                    onChange={(e) => setBarcode(e.target.value)}
                     placeholder="Ex: 7891234567890"
                   />
                 </div>
@@ -307,26 +307,26 @@ export function Products() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Preço de Custo *</label>
-                  <input 
-                    type="number" 
-                    step="0.01" 
-                    className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold" 
-                    value={costPrice} 
-                    onChange={(e) => setCostPrice(e.target.value)} 
+                  <input
+                    type="number"
+                    step="0.01"
+                    className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm font-semibold"
+                    value={costPrice}
+                    onChange={(e) => setCostPrice(e.target.value)}
                     placeholder="0.00"
-                    required 
+                    required
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Preço de Venda *</label>
-                  <input 
-                    type="number" 
-                    step="0.01" 
-                    className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold" 
-                    value={salePrice} 
-                    onChange={(e) => setSalePrice(e.target.value)} 
+                  <input
+                    type="number"
+                    step="0.01"
+                    className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm font-semibold"
+                    value={salePrice}
+                    onChange={(e) => setSalePrice(e.target.value)}
                     placeholder="0.00"
-                    required 
+                    required
                   />
                 </div>
               </div>
@@ -342,7 +342,7 @@ export function Products() {
                   </div>
                   <div className="flex flex-col gap-0.5 border-l border-slate-200 pl-4">
                     <span className="text-[10px] text-slate-400 uppercase tracking-wider">Markup</span>
-                    <span className="text-base font-extrabold text-orange-500">
+                    <span className="text-base font-extrabold text-emerald-500">
                       {markup.toFixed(2)}%
                     </span>
                   </div>
@@ -352,22 +352,22 @@ export function Products() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Qtd em Estoque *</label>
-                  <input 
-                    type="number" 
-                    className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold" 
-                    value={stockQuantity} 
-                    onChange={(e) => setStockQuantity(e.target.value)} 
+                  <input
+                    type="number"
+                    className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm font-semibold"
+                    value={stockQuantity}
+                    onChange={(e) => setStockQuantity(e.target.value)}
                     placeholder="0"
-                    required 
+                    required
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Estoque Mínimo</label>
-                  <input 
-                    type="number" 
-                    className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold" 
-                    value={minStock} 
-                    onChange={(e) => setMinStock(e.target.value)} 
+                  <input
+                    type="number"
+                    className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm font-semibold"
+                    value={minStock}
+                    onChange={(e) => setMinStock(e.target.value)}
                     placeholder="5"
                   />
                 </div>
@@ -376,9 +376,9 @@ export function Products() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Categoria</label>
-                  <select 
-                    className="w-full border border-slate-200 p-3.5 rounded-2xl bg-white text-slate-800 font-bold outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm" 
-                    value={categoryId} 
+                  <select
+                    className="w-full border border-slate-200 p-3.5 rounded-2xl bg-white text-slate-800 font-bold outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm"
+                    value={categoryId}
                     onChange={(e) => setCategoryId(e.target.value)}
                   >
                     <option value="">Nenhuma</option>
@@ -387,9 +387,9 @@ export function Products() {
                 </div>
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Fornecedor</label>
-                  <select 
-                    className="w-full border border-slate-200 p-3.5 rounded-2xl bg-white text-slate-800 font-bold outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm" 
-                    value={supplierId} 
+                  <select
+                    className="w-full border border-slate-200 p-3.5 rounded-2xl bg-white text-slate-800 font-bold outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm"
+                    value={supplierId}
                     onChange={(e) => setSupplierId(e.target.value)}
                   >
                     <option value="">Nenhum</option>
@@ -399,16 +399,16 @@ export function Products() {
               </div>
 
               <div className="flex gap-4 pt-4">
-                <button 
-                  type="button" 
-                  onClick={handleCloseModal} 
+                <button
+                  type="button"
+                  onClick={handleCloseModal}
                   className="w-full bg-slate-100 text-slate-700 p-4 rounded-2xl font-bold hover:bg-slate-200 transition-all text-sm"
                 >
                   Cancelar
                 </button>
-                <button 
-                  type="submit" 
-                  className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white p-4 rounded-2xl font-extrabold shadow-lg shadow-orange-500/20 hover:shadow-orange-500/35 transition-all transform hover:-translate-y-0.5 active:translate-y-0 text-sm"
+                <button
+                  type="submit"
+                  className="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white p-4 rounded-2xl font-extrabold shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/35 transition-all transform hover:-translate-y-0.5 active:translate-y-0 text-sm"
                 >
                   Salvar Alterações
                 </button>

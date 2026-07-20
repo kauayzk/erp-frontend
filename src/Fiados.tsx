@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api } from './services/api';
 import { BookOpen, Search, DollarSign, Users, Clock, CheckCircle, X, ChevronRight, Phone, FileText } from 'lucide-react';
 
@@ -24,12 +24,12 @@ export function Fiados() {
   const [loading, setLoading] = useState(false);
   const [selectedDebtor, setSelectedDebtor] = useState<Debtor | null>(null);
   const [showModal, setShowModal] = useState(false);
-  
+
   // Cashback / Cash Register context
   const [cashRegister, setCashRegister] = useState<any>(null);
   const [partialAmount, setPartialAmount] = useState('');
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     const token = localStorage.getItem('token');
     try {
@@ -39,31 +39,24 @@ export function Fiados() {
       ]);
       setDebtors(fiadosRes.data);
       setCashRegister(cashRes.data);
-      
-      if (selectedDebtor) {
-        const updated = fiadosRes.data.find((d: Debtor) => d.id === selectedDebtor.id);
-        if (updated) {
-          setSelectedDebtor(updated);
-        } else {
-          handleCloseModal();
-        }
-      }
+
+      setSelectedDebtor((current) => current ? fiadosRes.data.find((debtor: Debtor) => debtor.id === current.id) || null : null);
     } catch (error) {
       alert('Erro ao carregar os registros de fiado.');
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [loadData]);
 
   const handlePayOffAll = async (debtorId: string, name: string) => {
     if (!window.confirm(`Confirmar o recebimento total do fiado de ${name}?`)) return;
     const token = localStorage.getItem('token');
     try {
-      await api.post(`/clients/${debtorId}/pay-fiado`, {}, { headers: { Authorization: `Bearer ${token}` } });
+      await api.post(`/clients/${debtorId}/pay-fiado`, { paymentMethod: 'CASH', cashRegisterId: cashRegister?.id || null }, { headers: { Authorization: `Bearer ${token}` } });
       loadData();
     } catch (error) {
       alert('Erro ao dar baixa no fiado total.');
@@ -74,7 +67,7 @@ export function Fiados() {
     if (!window.confirm('Confirmar o recebimento deste lançamento de fiado?')) return;
     const token = localStorage.getItem('token');
     try {
-      await api.patch(`/transactions/${transactionId}/pay`, {}, { headers: { Authorization: `Bearer ${token}` } });
+      await api.patch(`/transactions/${transactionId}/pay`, { paymentMethod: 'CASH', cashRegisterId: cashRegister?.id || null }, { headers: { Authorization: `Bearer ${token}` } });
       loadData();
     } catch (error) {
       alert('Erro ao dar baixa no lançamento de fiado.');
@@ -95,7 +88,7 @@ export function Fiados() {
     try {
       await api.post(
         `/clients/${selectedDebtor.id}/pay-fiado-partial`,
-        { amount, cashRegisterId: cashRegister?.id || null },
+        { amount, paymentMethod: 'CASH', cashRegisterId: cashRegister?.id || null },
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setPartialAmount('');
@@ -119,7 +112,7 @@ export function Fiados() {
   const formatCurrency = (val: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val);
   const formatDate = (dateString: string) => new Date(dateString).toLocaleDateString('pt-BR');
 
-  const filteredDebtors = debtors.filter(d => 
+  const filteredDebtors = debtors.filter(d =>
     d.name.toLowerCase().includes(search.toLowerCase()) ||
     (d.document && d.document.includes(search)) ||
     (d.phone && d.phone.includes(search))
@@ -130,10 +123,10 @@ export function Fiados() {
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 animate-fade-in">
-      
+
       {/* CABEÇALHO */}
       <div className="flex items-center gap-3">
-        <div className="bg-orange-50 p-3 rounded-2xl text-orange-600 border border-orange-100">
+        <div className="bg-emerald-50 p-3 rounded-2xl text-emerald-600 border border-emerald-100">
           <BookOpen size={24} />
         </div>
         <div>
@@ -181,7 +174,7 @@ export function Fiados() {
       <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden hover:shadow-md transition-all">
         {loading && debtors.length === 0 ? (
           <div className="p-12 text-center text-slate-400 font-semibold text-sm">
-            <div className="w-8 h-8 border-4 border-orange-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+            <div className="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
             Carregando fiados...
           </div>
         ) : filteredDebtors.length === 0 ? (
@@ -211,7 +204,7 @@ export function Fiados() {
                         {d.document}
                       </span>
                     ) : (
-                      <span className="text-slate-300 text-xs">—</span>
+                      <span className="text-slate-300 text-xs">â€”</span>
                     )}
                   </td>
                   <td className="p-4 text-xs font-semibold text-slate-500">
@@ -221,7 +214,7 @@ export function Fiados() {
                         {d.phone}
                       </span>
                     ) : (
-                      <span className="text-slate-300 text-xs">—</span>
+                      <span className="text-slate-300 text-xs">â€”</span>
                     )}
                   </td>
                   <td className="p-4 text-right font-black text-rose-600 text-sm">
@@ -255,7 +248,7 @@ export function Fiados() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in">
           <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" onClick={handleCloseModal} />
           <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-lg p-8 animate-scale-in border border-slate-100 overflow-hidden max-h-[85vh] flex flex-col">
-            
+
             {/* Header do modal */}
             <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-4 flex-shrink-0">
               <div>
@@ -275,7 +268,7 @@ export function Fiados() {
                   type="number"
                   step="0.01"
                   placeholder="Valor R$ (Ex: 20.00)"
-                  className="w-full border border-slate-200 p-2.5 rounded-xl outline-none text-sm font-bold focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all bg-white"
+                  className="w-full border border-slate-200 p-2.5 rounded-xl outline-none text-sm font-bold focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all bg-white"
                   value={partialAmount}
                   onChange={(e) => setPartialAmount(e.target.value)}
                 />
@@ -283,7 +276,7 @@ export function Fiados() {
                   type="button"
                   onClick={handlePayPartial}
                   disabled={!partialAmount || Number(partialAmount) <= 0}
-                  className="bg-orange-500 hover:bg-orange-600 disabled:bg-slate-200 disabled:text-slate-400 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs transition-all shadow-md shadow-orange-500/15 hover:shadow-orange-500/25 disabled:shadow-none shrink-0"
+                  className="bg-emerald-500 hover:bg-emerald-600 disabled:bg-slate-200 disabled:text-slate-400 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs transition-all shadow-md shadow-emerald-500/15 hover:shadow-emerald-500/25 disabled:shadow-none shrink-0"
                 >
                   Receber Parcial
                 </button>
@@ -307,7 +300,7 @@ export function Fiados() {
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="font-extrabold text-sm text-rose-600 dark:text-rose-400">{formatCurrency(Number(t.amount))}</span>
-                      <button 
+                      <button
                         onClick={() => handlePayOffSingle(t.id)}
                         className="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 hover:text-emerald-800 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 dark:text-emerald-400 dark:border-emerald-500/20 p-2 rounded-xl border border-emerald-100 transition-all"
                         title="Marcar este item como pago"

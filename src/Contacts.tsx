@@ -104,7 +104,7 @@ export default function Contacts() {
       phone: form.phone || null,
       email: form.email || null,
       address: form.address || null,
-      ...(activeTab === 'clients' ? { 
+      ...(activeTab === 'clients' ? {
         notes: form.notes || null,
         creditLimit: Number(form.creditLimit || 0)
       } : {}),
@@ -154,7 +154,7 @@ export default function Contacts() {
       {/* CABEÇALHO */}
       <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
         <div className="flex items-center gap-3">
-          <div className="bg-orange-50 p-3 rounded-2xl text-orange-600 border border-orange-100">
+          <div className="bg-emerald-50 p-3 rounded-2xl text-emerald-600 border border-emerald-100">
             <Users size={24} />
           </div>
           <div>
@@ -164,7 +164,7 @@ export default function Contacts() {
         </div>
         <button
           onClick={handleOpenModal}
-          className="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-5 py-3 rounded-2xl font-extrabold shadow-lg shadow-orange-500/20 hover:shadow-orange-500/35 transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-2 text-sm"
+          className="bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white px-5 py-3 rounded-2xl font-extrabold shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/35 transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-2 text-sm"
         >
           <UserPlus size={18} />
           {activeTab === 'clients' ? 'Novo Cliente' : 'Novo Fornecedor'}
@@ -176,13 +176,13 @@ export default function Contacts() {
         <button
           onClick={() => { setActiveTab('clients'); setSearch(''); }}
           className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all ${activeTab === 'clients'
-            ? 'bg-white text-orange-600 shadow-sm font-extrabold'
+            ? 'bg-white text-emerald-600 shadow-sm font-extrabold'
             : 'text-slate-500 hover:text-slate-700'
             }`}
         >
           <Users size={16} />
           Clientes
-          <span className={`px-2 py-0.5 rounded-lg text-[10px] font-extrabold tracking-wider ${activeTab === 'clients' ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'bg-slate-200 text-slate-500'
+          <span className={`px-2 py-0.5 rounded-lg text-[10px] font-extrabold tracking-wider ${activeTab === 'clients' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 'bg-slate-200 text-slate-500'
             }`}>
             {clients.length}
           </span>
@@ -190,13 +190,13 @@ export default function Contacts() {
         <button
           onClick={() => { setActiveTab('suppliers'); setSearch(''); }}
           className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all ${activeTab === 'suppliers'
-            ? 'bg-white text-orange-600 shadow-sm font-extrabold'
+            ? 'bg-white text-emerald-600 shadow-sm font-extrabold'
             : 'text-slate-500 hover:text-slate-700'
             }`}
         >
           <Building2 size={16} />
           Fornecedores
-          <span className={`px-2 py-0.5 rounded-lg text-[10px] font-extrabold tracking-wider ${activeTab === 'suppliers' ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'bg-slate-200 text-slate-500'
+          <span className={`px-2 py-0.5 rounded-lg text-[10px] font-extrabold tracking-wider ${activeTab === 'suppliers' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 'bg-slate-200 text-slate-500'
             }`}>
             {suppliers.length}
           </span>
@@ -219,7 +219,7 @@ export default function Contacts() {
       <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden hover:shadow-md transition-all">
         {loading ? (
           <div className="p-12 text-center text-slate-400 font-semibold text-sm">
-            <div className="w-8 h-8 border-4 border-orange-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+            <div className="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
             Carregando...
           </div>
         ) : filtered.length === 0 ? (
@@ -236,9 +236,9 @@ export default function Contacts() {
             {!search && (
               <button
                 onClick={handleOpenModal}
-                className="mt-3 text-orange-500 font-extrabold text-sm hover:underline"
+                className="mt-3 text-emerald-500 font-extrabold text-sm hover:underline"
               >
-                Cadastrar o primeiro →
+                Cadastrar o primeiro â†’
               </button>
             )}
           </div>
@@ -265,7 +265,7 @@ export default function Contacts() {
                     <div className="flex items-center gap-3">
                       <div className={`w-9 h-9 rounded-2xl flex items-center justify-center font-black text-xs flex-shrink-0 border ${
                         activeTab === 'clients'
-                          ? 'bg-orange-50 text-orange-600 border-orange-100'
+                          ? 'bg-emerald-50 text-emerald-600 border-emerald-100'
                           : 'bg-amber-50 text-amber-700 border-amber-100'
                       }`}>
                         {contact.name.charAt(0).toUpperCase()}
@@ -280,7 +280,7 @@ export default function Contacts() {
                   </td>
                   {activeTab === 'clients' && (
                     <td className="p-4">
-                      <span className="text-xs font-bold text-orange-600 bg-orange-50 border border-orange-100 px-2.5 py-0.5 rounded-lg">
+                      <span className="text-xs font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 px-2.5 py-0.5 rounded-lg">
                         R$ {Number(contact.creditLimit ?? 0).toFixed(2)}
                       </span>
                     </td>
@@ -292,7 +292,7 @@ export default function Contacts() {
                         {contact.document}
                       </span>
                     ) : (
-                      <span className="text-slate-300 text-xs">—</span>
+                      <span className="text-slate-300 text-xs">â€”</span>
                     )}
                   </td>
                   <td className="p-4">
@@ -302,7 +302,7 @@ export default function Contacts() {
                         {contact.phone}
                       </span>
                     ) : (
-                      <span className="text-slate-300 text-xs">—</span>
+                      <span className="text-slate-300 text-xs">â€”</span>
                     )}
                   </td>
                   <td className="p-4">
@@ -312,7 +312,7 @@ export default function Contacts() {
                         {contact.email}
                       </span>
                     ) : (
-                      <span className="text-slate-300 text-xs">—</span>
+                      <span className="text-slate-300 text-xs">â€”</span>
                     )}
                   </td>
                   <td className="p-4">
@@ -322,14 +322,14 @@ export default function Contacts() {
                         <span className="truncate max-w-[150px]" title={contact.address}>{contact.address}</span>
                       </span>
                     ) : (
-                      <span className="text-slate-300 text-xs">—</span>
+                      <span className="text-slate-300 text-xs">â€”</span>
                     )}
                   </td>
                   <td className="p-4 pr-6 text-right">
                     <div className="flex justify-end gap-1">
                       <button
                         onClick={() => handleOpenEditModal(contact)}
-                        className="text-slate-400 hover:text-orange-500 p-2 rounded-xl transition-all"
+                        className="text-slate-400 hover:text-emerald-500 p-2 rounded-xl transition-all"
                         title="Editar"
                       >
                         <Pencil size={15} />
@@ -362,7 +362,7 @@ export default function Contacts() {
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-3">
                 <div className={`p-3 rounded-2xl border ${
-                  activeTab === 'clients' ? 'bg-orange-50 text-orange-600 border-orange-100' : 'bg-amber-50 text-amber-600 border-amber-100'
+                  activeTab === 'clients' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-amber-50 text-amber-600 border-amber-100'
                 }`}>
                   {activeTab === 'clients'
                     ? <UserPlus size={20} />
@@ -397,7 +397,7 @@ export default function Contacts() {
                 </label>
                 <input
                   type="text"
-                  className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold"
+                  className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm font-semibold"
                   placeholder={activeTab === 'clients' ? 'Nome do cliente' : 'Razão social / Nome'}
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -412,7 +412,7 @@ export default function Contacts() {
                   </label>
                   <input
                     type="text"
-                    className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold"
+                    className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm font-semibold"
                     placeholder="000.000.000-00"
                     value={form.document}
                     onChange={(e) => setForm({ ...form, document: e.target.value })}
@@ -424,7 +424,7 @@ export default function Contacts() {
                   </label>
                   <input
                     type="text"
-                    className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold"
+                    className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm font-semibold"
                     placeholder="(00) 90000-0000"
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
@@ -438,7 +438,7 @@ export default function Contacts() {
                 </label>
                 <input
                   type="email"
-                  className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold"
+                  className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm font-semibold"
                   placeholder="contato@exemplo.com"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -451,7 +451,7 @@ export default function Contacts() {
                 </label>
                 <input
                   type="text"
-                  className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold"
+                  className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm font-semibold"
                   placeholder="Rua, número, bairro..."
                   value={form.address}
                   onChange={(e) => setForm({ ...form, address: e.target.value })}
@@ -467,7 +467,7 @@ export default function Contacts() {
                     <input
                       type="number"
                       step="0.01"
-                      className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold"
+                      className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm font-semibold"
                       placeholder="Ex: 500.00"
                       value={form.creditLimit}
                       onChange={(e) => setForm({ ...form, creditLimit: e.target.value })}
@@ -480,7 +480,7 @@ export default function Contacts() {
                     </label>
                     <input
                       type="text"
-                      className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold"
+                      className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm font-semibold"
                       placeholder="Obs. do cliente"
                       value={form.notes}
                       onChange={(e) => setForm({ ...form, notes: e.target.value })}
@@ -501,7 +501,7 @@ export default function Contacts() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white p-4 rounded-2xl font-extrabold shadow-lg shadow-orange-500/20 hover:shadow-orange-500/35 transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 disabled:opacity-60 text-sm"
+                  className="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white p-4 rounded-2xl font-extrabold shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/35 transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 disabled:opacity-60 text-sm"
                 >
                   {saving ? (
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />

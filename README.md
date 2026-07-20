@@ -1,24 +1,23 @@
-# Tchuka Import's - Frontend
+# GESTOR SOLUTIONS — Frontend
 
-Interface do sistema ERP Tchuka Import's, focada na gestão de vendas, estoque, fiados e controle de caixa (PDV).
+Experiência web responsiva da plataforma multiempresa de gestão financeira. Inclui
+landing page, avaliação gratuita, painel, caixa e vendas, estoque, contatos,
+recebimentos, assinatura e configurações da empresa.
 
-## Tecnologias Usadas
-- React + Vite
-- TypeScript
-- Tailwind CSS
-- Lucide React (Ícones)
-- Axios
+## Desenvolvimento
 
-## Como rodar localmente
-
-1. Instale as dependências:
 ```bash
+cp .env.example .env
 npm install
-```
-
-2. Rode o servidor de desenvolvimento:
-```bash
 npm run dev
 ```
 
-> **Nota:** Caso queira testar com a API rodando na sua máquina, altere a URL base no arquivo `src/services/api.ts`.
+## Validação
+
+```bash
+npm run lint
+npm run build
+```
+
+Defina `VITE_API_URL` para apontar ao backend correspondente. Se não for informado,
+o frontend usa a URL pública atualmente configurada como fallback.

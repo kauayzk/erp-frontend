@@ -21,7 +21,14 @@ interface CartItem {
 interface CashRegister {
   id: string;
   initialBalance: number;
+  currentBalance: number;
   status: string;
+}
+
+interface Organization {
+  name: string;
+  document?: string | null;
+  industry?: string | null;
 }
 
 export function POS() {
@@ -32,10 +39,7 @@ export function POS() {
   const [isSangriaModalOpen, setIsSangriaModalOpen] = useState(false);
   const [sangriaAmount, setSangriaAmount] = useState('');
   const [sangriaReason, setSangriaReason] = useState('');
-  const [isThirdPartyModalOpen, setIsThirdPartyModalOpen] = useState(false);
-  const [billTitle, setBillTitle] = useState('');
-  const [billAmount, setBillAmount] = useState('');
-  const [feeAmount, setFeeAmount] = useState('2.00');
+  const [organization, setOrganization] = useState<Organization | null>(null);
 
   // Produtos e Carrinho
   const [products, setProducts] = useState<Product[]>([]);
@@ -64,16 +68,18 @@ export function POS() {
   const loadInitialData = async () => {
     const token = localStorage.getItem('token');
     try {
-      const [cashRes, prodRes, clientsRes, fiadosRes] = await Promise.all([
+      const [cashRes, prodRes, clientsRes, fiadosRes, organizationRes] = await Promise.all([
         api.get('/cash-registers/current', { headers: { Authorization: `Bearer ${token}` } }),
         api.get('/products', { headers: { Authorization: `Bearer ${token}` } }),
         api.get('/clients', { headers: { Authorization: `Bearer ${token}` } }),
         api.get('/fiados', { headers: { Authorization: `Bearer ${token}` } }),
+        api.get('/organization', { headers: { Authorization: `Bearer ${token}` } }),
       ]);
       setCashRegister(cashRes.data);
       setProducts(prodRes.data);
       setClients(clientsRes.data);
       setFiados(fiadosRes.data);
+      setOrganization(organizationRes.data);
     } catch (error) {
       console.error(error);
     }
@@ -103,30 +109,6 @@ export function POS() {
       setTimeout(() => setSuccessMsg(''), 3000);
     } catch (err: any) {
       alert(err.response?.data?.error || 'Erro ao realizar sangria.');
-    }
-  };
-
-  const handleThirdPartyBill = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!cashRegister) return;
-    const token = localStorage.getItem('token');
-
-    try {
-      await api.post(
-        `/cash-registers/${cashRegister.id}/third-party-bill`,
-        { billTitle, billAmount: Number(billAmount), feeAmount: Number(feeAmount) },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      setSuccessMsg('Recebimento de conta registrado com sucesso!');
-      setIsThirdPartyModalOpen(false);
-      setBillTitle('');
-      setBillAmount('');
-      setFeeAmount('2.00');
-      loadInitialData();
-      setTimeout(() => setSuccessMsg(''), 3000);
-    } catch (err: any) {
-      alert(err.response?.data?.error || 'Erro ao registrar pagamento.');
     }
   };
 
@@ -211,6 +193,11 @@ export function POS() {
   const handleCheckout = async () => {
     if (cart.length === 0 || !cashRegister) return;
 
+    if (paymentMethod === 'CASH' && Number(customerCash) < finalTotal) {
+      alert('O valor recebido em dinheiro é menor que o total da venda.');
+      return;
+    }
+
     if (paymentMethod === 'FIADO') {
       if (!selectedClientId) {
         alert('Selecione um cliente para finalizar a venda fiada.');
@@ -241,7 +228,6 @@ export function POS() {
           items: cart.map((i) => ({
             productId: i.productId,
             quantity: i.quantity,
-            unitPrice: i.unitPrice,
           })),
           discount: discountAmount,
         },
@@ -302,7 +288,7 @@ export function POS() {
   if (!cashRegister) {
     return (
       <div className="max-w-md mx-auto mt-16 bg-white p-8 rounded-3xl shadow-xl border border-slate-100 text-center animate-scale-in">
-        <div className="bg-orange-50 p-5 rounded-3xl inline-flex mb-4 text-orange-500 shadow-inner">
+        <div className="bg-emerald-50 p-5 rounded-3xl inline-flex mb-4 text-emerald-500 shadow-inner">
           <Lock size={36} />
         </div>
         <h2 className="text-2xl font-black text-slate-900 tracking-tight">Caixa Fechado</h2>
@@ -317,7 +303,7 @@ export function POS() {
               type="number"
               step="0.01"
               placeholder="Ex: 50.00"
-              className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold"
+              className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm font-semibold"
               value={initialBalance}
               onChange={(e) => setInitialBalance(e.target.value)}
               required
@@ -325,7 +311,7 @@ export function POS() {
           </div>
           <button
             type="submit"
-            className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-extrabold p-4 rounded-2xl shadow-lg shadow-orange-500/20 hover:shadow-orange-500/35 transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 text-sm"
+            className="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-extrabold p-4 rounded-2xl shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/35 transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 text-sm"
           >
             <Unlock size={18} />
             Abrir Caixa Agora
@@ -339,7 +325,7 @@ export function POS() {
   // ESTADO 2: PDV / CAIXA ABERTO
   // ==========================================
   return (
-    <div className="max-w-6xl mx-auto space-y-6 animate-fade-in print:hidden">
+    <div className="max-w-6xl mx-auto space-y-6 animate-fade-in">
       {/* Barra superior do Caixa */}
       <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4 hover:shadow-md transition-all">
         <div className="flex items-center gap-3">
@@ -348,19 +334,11 @@ export function POS() {
             CAIXA ABERTO
           </div>
           <span className="text-sm font-bold text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 rounded-xl">
-            Troco: <span className="text-slate-800 dark:text-white font-extrabold">{formatCurrency(Number(cashRegister.initialBalance))}</span>
+            Saldo em caixa: <span className="text-slate-800 dark:text-white font-extrabold">{formatCurrency(Number(cashRegister.currentBalance))}</span>
           </span>
         </div>
 
         <div className="flex flex-wrap gap-2 mt-2 sm:mt-0">
-          <button
-            onClick={() => setIsThirdPartyModalOpen(true)}
-            className="text-xs font-bold bg-orange-50 dark:bg-orange-500/10 hover:bg-orange-100 dark:hover:bg-orange-500/20 text-orange-700 dark:text-orange-400 px-4 py-2.5 rounded-xl transition flex items-center gap-1.5 border border-orange-200/50 dark:border-orange-500/20"
-          >
-            <CreditCard size={14} />
-            <span>Receber Conta</span>
-          </button>
-
           <button
             onClick={() => setIsSangriaModalOpen(true)}
             className="text-xs font-bold bg-amber-50 dark:bg-amber-500/10 hover:bg-amber-100 dark:hover:bg-amber-500/20 text-amber-700 dark:text-amber-400 px-4 py-2.5 rounded-xl transition flex items-center gap-1.5 border border-amber-200/50 dark:border-amber-500/20"
@@ -390,14 +368,14 @@ export function POS() {
         {/* COLUNA ESQUERDA: Lançamento de Itens */}
         <div className="lg:col-span-7 bg-white p-6 rounded-3xl border border-slate-100 shadow-sm space-y-5 self-start hover:shadow-md transition-all">
           <h3 className="font-extrabold text-lg text-slate-800 flex items-center gap-2">
-            <Package className="text-orange-500" size={20} /> Bipar / Buscar Produto
+            <Package className="text-emerald-500" size={20} /> Bipar / Buscar Produto
           </h3>
 
           <div className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Selecione o Produto *</label>
               <select
-                className="w-full border border-slate-200 p-3.5 rounded-2xl bg-white text-slate-800 font-bold outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm"
+                className="w-full border border-slate-200 p-3.5 rounded-2xl bg-white text-slate-800 font-bold outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm"
                 value={selectedProductId}
                 onChange={(e) => setSelectedProductId(e.target.value)}
               >
@@ -416,7 +394,7 @@ export function POS() {
                 <input
                   type="number"
                   min="1"
-                  className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none text-center font-black text-lg focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all"
+                  className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none text-center font-black text-lg focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all"
                   value={quantity}
                   onChange={(e) => setQuantity(e.target.value)}
                 />
@@ -426,7 +404,7 @@ export function POS() {
                   type="button"
                   onClick={handleAddToCart}
                   disabled={!selectedProductId}
-                  className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 disabled:from-slate-100 disabled:to-slate-100 disabled:text-slate-400 text-white font-extrabold p-3.5 rounded-2xl transition-all shadow-lg shadow-orange-500/10 hover:shadow-orange-500/25 disabled:shadow-none flex items-center justify-center gap-2 h-[54px] text-sm"
+                  className="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 disabled:from-slate-100 disabled:to-slate-100 disabled:text-slate-400 text-white font-extrabold p-3.5 rounded-2xl transition-all shadow-lg shadow-emerald-500/10 hover:shadow-emerald-500/25 disabled:shadow-none flex items-center justify-center gap-2 h-[54px] text-sm"
                 >
                   <Plus size={18} /> Lançar Item
                 </button>
@@ -439,7 +417,7 @@ export function POS() {
         <div className="lg:col-span-5 bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
           <div>
             <h3 className="font-extrabold text-lg text-slate-800 mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
-              <ShoppingCart className="text-orange-500" size={20} /> Cupom da Venda
+              <ShoppingCart className="text-emerald-500" size={20} /> Cupom da Venda
             </h3>
 
             {cart.length === 0 ? (
@@ -458,7 +436,7 @@ export function POS() {
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="font-extrabold text-sm text-orange-500 dark:text-orange-400">{formatCurrency(item.totalPrice)}</span>
+                      <span className="font-extrabold text-sm text-emerald-500 dark:text-emerald-400">{formatCurrency(item.totalPrice)}</span>
                       <button onClick={() => handleRemoveItem(item.productId)} className="text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 transition-colors p-1 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg">
                         <Trash2 size={15} />
                       </button>
@@ -482,7 +460,7 @@ export function POS() {
                 )}
               </label>
               <select
-                className="w-full border border-slate-200 p-3 rounded-2xl bg-white text-slate-800 font-bold outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-xs"
+                className="w-full border border-slate-200 p-3 rounded-2xl bg-white text-slate-800 font-bold outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-xs"
                 value={selectedClientId}
                 onChange={(e) => setSelectedClientId(e.target.value)}
               >
@@ -499,8 +477,8 @@ export function POS() {
             <div className="grid grid-cols-3 gap-2">
               <div className="col-span-1">
                 <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Tipo Desc.</label>
-                <select 
-                  className="w-full border border-slate-200 p-2 rounded-xl bg-white text-slate-700 text-xs font-bold outline-none focus:border-orange-500"
+                <select
+                  className="w-full border border-slate-200 p-2 rounded-xl bg-white text-slate-700 text-xs font-bold outline-none focus:border-emerald-500"
                   value={discountType}
                   onChange={(e) => { setDiscountType(e.target.value as any); setDiscountValue(''); }}
                 >
@@ -510,10 +488,10 @@ export function POS() {
               </div>
               <div className="col-span-2">
                 <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Valor Desconto</label>
-                <input 
+                <input
                   type="number"
                   placeholder="0.00"
-                  className="w-full border border-slate-200 p-2 rounded-xl text-xs font-bold outline-none focus:border-orange-500 text-slate-700"
+                  className="w-full border border-slate-200 p-2 rounded-xl text-xs font-bold outline-none focus:border-emerald-500 text-slate-700"
                   value={discountValue}
                   onChange={(e) => setDiscountValue(e.target.value)}
                 />
@@ -530,7 +508,7 @@ export function POS() {
                     onClick={() => setPaymentMethod(method)}
                     className={`p-3 rounded-2xl font-bold text-xs border flex items-center justify-center gap-1.5 transition-all ${
                       paymentMethod === method
-                        ? 'bg-orange-50 border-orange-500 text-orange-600 shadow-sm font-extrabold'
+                        ? 'bg-emerald-50 border-emerald-500 text-emerald-600 shadow-sm font-extrabold'
                         : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                     } ${method === 'FIADO' ? 'col-span-2' : ''}`}
                   >
@@ -546,10 +524,10 @@ export function POS() {
               <div className="grid grid-cols-2 gap-3 p-3.5 bg-slate-50 rounded-2xl border border-slate-100 animate-slide-up">
                 <div>
                   <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Valor Recebido (R$)</label>
-                  <input 
+                  <input
                     type="number"
                     placeholder="0.00"
-                    className="w-full border border-slate-200 p-2 rounded-xl text-sm font-black outline-none focus:border-orange-500 text-slate-700 bg-white"
+                    className="w-full border border-slate-200 p-2 rounded-xl text-sm font-black outline-none focus:border-emerald-500 text-slate-700 bg-white"
                     value={customerCash}
                     onChange={(e) => setCustomerCash(e.target.value)}
                   />
@@ -576,7 +554,7 @@ export function POS() {
               )}
               <div className="flex justify-between items-center">
                 <span className="text-[10px] uppercase tracking-wider font-extrabold text-slate-400">Total Final:</span>
-                <span className="text-2xl font-black text-orange-400">{formatCurrency(finalTotal)}</span>
+                <span className="text-2xl font-black text-emerald-400">{formatCurrency(finalTotal)}</span>
               </div>
             </div>
 
@@ -664,82 +642,18 @@ export function POS() {
         </div>
       )}
 
-      {/* MODAL DE RECEBIMENTO DE CONTAS */}
-      {isThirdPartyModalOpen && (
-        <div className="fixed inset-0 bg-slate-955/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in">
-          <div className="bg-white p-6 rounded-3xl shadow-2xl max-w-sm w-full animate-scale-in border border-slate-100">
-            <h3 className="text-xl font-black text-slate-900 tracking-tight mb-1">Recebimento de Contas</h3>
-            <p className="text-xs font-semibold text-slate-400 mb-4">Registre o pagamento de boletos de clientes com acréscimo de taxa da loja.</p>
-
-            <form onSubmit={handleThirdPartyBill} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase">Descrição da Conta *</label>
-                <input
-                  type="text"
-                  placeholder="Ex: Conta de Luz - João"
-                  className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none text-sm font-semibold focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all mt-1"
-                  value={billTitle}
-                  onChange={(e) => setBillTitle(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase">Valor do Boleto (R$) *</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    placeholder="0.00"
-                    className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none font-bold text-sm focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all mt-1"
-                    value={billAmount}
-                    onChange={(e) => setBillAmount(e.target.value)}
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase">Taxa de Serviço (R$)</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    placeholder="2.00"
-                    className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none font-bold text-emerald-600 text-sm focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all mt-1"
-                    value={feeAmount}
-                    onChange={(e) => setFeeAmount(e.target.value)}
-                  />
-                </div>
-              </div>
-
-              <div className="bg-slate-50 p-3.5 rounded-2xl border border-dashed border-slate-200 flex justify-between items-center text-xs">
-                <span className="font-bold text-slate-400 uppercase tracking-wider">Total a Cobrar:</span>
-                <span className="font-black text-slate-900 text-lg">
-                  {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
-                    (Number(billAmount) || 0) + (Number(feeAmount) || 0)
-                  )}
-                </span>
-              </div>
-
-              <div className="flex gap-3 pt-2">
-                <button type="button" onClick={() => setIsThirdPartyModalOpen(false)} className="w-full bg-slate-100 font-bold p-3.5 rounded-2xl text-slate-700 text-xs transition-colors hover:bg-slate-200">Cancelar</button>
-                <button type="submit" className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-extrabold p-3.5 rounded-2xl shadow-lg shadow-orange-500/25 transition-all text-xs">Confirmar</button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
 
       {/* ==========================================
           MODAL: RECIBO CUPOM TÉRMICO (MELHORIA)
          ========================================== */}
       {isReceiptModalOpen && receiptData && (
-        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in print:bg-white print:p-0 print:static">
+        <div className="receipt-overlay fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in print:bg-white print:p-0 print:static">
           <div className="bg-white p-6 rounded-3xl shadow-2xl w-full max-w-sm border border-slate-100 flex flex-col print:border-none print:shadow-none print:max-w-full print:p-0 animate-scale-in">
-            
+
             {/* Header / Ações */}
             <div className="flex justify-between items-center mb-4 pb-2 border-b border-dashed border-slate-200 print:hidden">
               <span className="font-black text-xs text-slate-400 uppercase tracking-wider">Cupom de Venda</span>
-              <button 
+              <button
                 onClick={() => setIsReceiptModalOpen(false)}
                 className="text-slate-400 hover:text-slate-600 hover:bg-slate-150 p-1 rounded-lg transition-all"
               >
@@ -751,9 +665,9 @@ export function POS() {
             <div className="font-mono text-xs text-slate-800 space-y-4 print:text-black">
               {/* Cabeçalho da Empresa */}
               <div className="text-center space-y-1">
-                <h4 className="font-black text-sm tracking-widest uppercase">TCHUKA IMPORT'S</h4>
-                <p className="text-[10px] text-slate-500">CNPJ: 12.345.678/0001-99</p>
-                <p className="text-[10px] text-slate-500">Rua Principal, 123 - Centro</p>
+                <h4 className="font-black text-sm tracking-widest uppercase">{organization?.name || 'GESTOR SOLUTIONS'}</h4>
+                {organization?.document && <p className="text-[10px] text-slate-500">Documento: {organization.document}</p>}
+                {organization?.industry && <p className="text-[10px] text-slate-500">{organization.industry}</p>}
                 <div className="border-b border-dashed border-slate-300 my-2" />
               </div>
 
@@ -774,8 +688,8 @@ export function POS() {
                     <span>Total</span>
                   </div>
                 </div>
-                {receiptData.items.map((item: any, idx: number) => (
-                  <div key={idx} className="flex justify-between text-[11px] leading-tight">
+                {receiptData.items.map((item: CartItem) => (
+                  <div key={item.productId} className="flex justify-between text-[11px] leading-tight">
                     <span className="truncate max-w-[150px]">{item.name}</span>
                     <div className="flex gap-4 shrink-0">
                       <span>{item.quantity}</span>
@@ -830,15 +744,15 @@ export function POS() {
 
             {/* Rodapé do Modal (Ações) */}
             <div className="flex gap-3 mt-6 pt-4 border-t border-slate-100 print:hidden flex-shrink-0">
-              <button 
+              <button
                 onClick={handlePrint}
                 className="w-full bg-slate-950 hover:bg-slate-900 text-white font-extrabold py-3.5 rounded-2xl text-xs flex items-center justify-center gap-1.5 shadow-md"
               >
                 <Printer size={15} /> Imprimir Recibo
               </button>
-              <button 
+              <button
                 onClick={() => setIsReceiptModalOpen(false)}
-                className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-extrabold py-3.5 rounded-2xl text-xs shadow-md"
+                className="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-extrabold py-3.5 rounded-2xl text-xs shadow-md"
               >
                 Nova Venda
               </button>

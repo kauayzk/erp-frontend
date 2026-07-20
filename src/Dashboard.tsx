@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from './services/api';
 import { ArrowUpCircle, ArrowDownCircle, DollarSign, Plus, Trash2, Calendar, PieChart as PieChartIcon } from 'lucide-react';
@@ -22,6 +22,29 @@ interface Transaction {
   cashRegisterId?: string | null;
 }
 
+interface CashRegister { id: string; currentBalance: number }
+
+function CustomTooltip({ active, payload, label }: any) {
+  if (!active || !payload?.length) return null;
+  const currency = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+  return (
+    <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-800 animate-fade-in">
+      {label && <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">{label}</p>}
+      <div className="space-y-2">
+        {payload.map((entry: any) => (
+          <div key={entry.name} className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: entry.color || entry.payload.fill }} />
+              <span className="text-sm font-semibold text-slate-600 dark:text-slate-400">{entry.name}</span>
+            </div>
+            <span className="text-sm font-black text-slate-900 dark:text-white">{currency(entry.value)}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function Dashboard() {
   const navigate = useNavigate();
 
@@ -32,7 +55,7 @@ export function Dashboard() {
   const [balance, setBalance] = useState({ income: 0, outcome: 0, total: 0 });
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [cashRegister, setCashRegister] = useState<any>(null);
+  const [cashRegister, setCashRegister] = useState<CashRegister | null>(null);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [newTitle, setNewTitle] = useState('');
@@ -42,10 +65,10 @@ export function Dashboard() {
   const [newStatus, setNewStatus] = useState<'PAID' | 'PENDING'>('PAID');
   const [newDueDate, setNewDueDate] = useState('');
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     const token = localStorage.getItem('token');
     if (!token) {
-      navigate('/');
+      navigate('/login');
       return;
     }
     try {
@@ -62,13 +85,13 @@ export function Dashboard() {
     } catch (error) {
       alert('Sessão expirada. Faça login novamente.');
       localStorage.removeItem('token');
-      navigate('/');
+      navigate('/login');
     }
-  };
+  }, [navigate, selectedMonth, selectedYear]);
 
   useEffect(() => {
     loadData();
-  }, [navigate, selectedMonth, selectedYear]);
+  }, [loadData]);
 
   const handleDelete = async (id: string) => {
     const confirmDelete = window.confirm('Tem certeza que deseja apagar?');
@@ -126,21 +149,7 @@ export function Dashboard() {
   };
 
   // Cálculos do Caixa Aberto
-  const registerTransactions = cashRegister
-    ? transactions.filter(t => t.cashRegisterId === cashRegister.id)
-    : [];
-
-  const registerIncome = registerTransactions
-    .filter(t => t.type === 'income' && t.status === 'PAID')
-    .reduce((sum, t) => sum + Number(t.amount), 0);
-
-  const registerOutcome = registerTransactions
-    .filter(t => t.type === 'outcome' && t.status === 'PAID')
-    .reduce((sum, t) => sum + Number(t.amount), 0);
-
-  const currentRegisterBalance = cashRegister
-    ? Number(cashRegister.initialBalance) + registerIncome - registerOutcome
-    : 0;
+  const currentRegisterBalance = cashRegister ? Number(cashRegister.currentBalance) : 0;
 
   const barChartData = [
     { name: 'Fluxo Geral', Entradas: balance.income, Saídas: balance.outcome }
@@ -158,31 +167,9 @@ export function Dashboard() {
     .map(key => ({ name: key, value: expensesByCategory[key] }))
     .sort((a, b) => b.value - a.value);
 
-  const PIE_COLORS = ['#f97316', '#fb923c', '#fdba74', '#fed7aa', '#f43f5e', '#ec4899', '#64748b'];
+  const PIE_COLORS = ['#059669', '#10b981', '#34d399', '#6ee7b7', '#0f766e', '#14b8a6', '#64748b'];
 
   const filteredCategories = categories.filter(c => c.type === newType);
-
-  const CustomTooltip = ({ active, payload, label }: any) => {
-    if (active && payload && payload.length) {
-      return (
-        <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-800 animate-fade-in">
-          {label && <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">{label}</p>}
-          <div className="space-y-2">
-            {payload.map((entry: any, index: number) => (
-              <div key={index} className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-2">
-                  <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: entry.color || entry.payload.fill }} />
-                  <span className="text-sm font-semibold text-slate-600 dark:text-slate-400">{entry.name}</span>
-                </div>
-                <span className="text-sm font-black text-slate-900 dark:text-white">{formatCurrency(entry.value)}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      );
-    }
-    return null;
-  };
 
   return (
     <div className="max-w-6xl mx-auto space-y-8 animate-fade-in">
@@ -191,7 +178,7 @@ export function Dashboard() {
       <div className="flex flex-col md:flex-row justify-between items-center gap-4">
         <div>
           <h1 className="text-3xl font-black text-slate-900 tracking-tight">Visão Geral</h1>
-          <p className="text-slate-500 text-sm font-medium mt-1">Acompanhe a saúde financeira da sua loja</p>
+          <p className="text-slate-500 text-sm font-medium mt-1">Acompanhe a saúde financeira da sua empresa</p>
         </div>
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden p-1">
@@ -219,14 +206,14 @@ export function Dashboard() {
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
             >
-              <option value="2025">2025</option>
-              <option value="2026">2026</option>
-              <option value="2027">2027</option>
+              {Array.from({ length: 7 }, (_, index) => new Date().getFullYear() - 3 + index).map((year) => (
+                <option key={year} value={year}>{year}</option>
+              ))}
             </select>
           </div>
           <button
             onClick={() => setIsModalOpen(true)}
-            className="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-5 py-3 rounded-2xl font-extrabold shadow-lg shadow-orange-500/20 hover:shadow-orange-500/35 transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-2 text-sm"
+            className="bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white px-5 py-3 rounded-2xl font-extrabold shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/35 transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-2 text-sm"
           >
             <Plus size={18} />
             Nova Transação
@@ -274,9 +261,9 @@ export function Dashboard() {
           <div className="bg-red-50 p-3 rounded-2xl"><ArrowDownCircle className="text-red-600" size={24} /></div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-500 to-orange-600 p-6 rounded-2xl shadow-lg shadow-orange-500/20 flex items-center justify-between text-white hover:shadow-orange-500/35 transition-all transform hover:-translate-y-0.5">
+        <div className="bg-gradient-to-br from-emerald-500 to-emerald-600 p-6 rounded-2xl shadow-lg shadow-emerald-500/20 flex items-center justify-between text-white hover:shadow-emerald-500/35 transition-all transform hover:-translate-y-0.5">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-orange-100">Saldo Geral</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-emerald-100">Saldo Geral</p>
             <p className="text-2xl font-black mt-1">{formatCurrency(balance.total)}</p>
           </div>
           <div className="bg-white/20 p-3 rounded-2xl backdrop-blur-sm"><DollarSign className="text-white" size={24} /></div>
@@ -386,7 +373,7 @@ export function Dashboard() {
                         ) : (
                           <span className="text-slate-400 text-[10px] uppercase font-bold">Sem Categoria</span>
                         )}
-                        <span className="text-slate-300 dark:text-slate-700">•</span>
+                        <span className="text-slate-300 dark:text-slate-700">â€¢</span>
                         <div className="flex items-center gap-1 font-semibold text-slate-500">
                           <Calendar size={12} className="text-slate-400" />
                           {formatDate(transaction.dueDate || transaction.createdAt)}
@@ -442,7 +429,7 @@ export function Dashboard() {
                 <input
                   type="text"
                   placeholder="Ex: Pagamento de Cliente"
-                  className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold"
+                  className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm font-semibold"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   required
@@ -456,7 +443,7 @@ export function Dashboard() {
                     type="number"
                     step="0.01"
                     placeholder="0,00"
-                    className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold"
+                    className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm font-semibold"
                     value={newAmount}
                     onChange={(e) => setNewAmount(e.target.value)}
                     required
@@ -466,7 +453,7 @@ export function Dashboard() {
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Vencimento</label>
                   <input
                     type="date"
-                    className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold text-slate-600"
+                    className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm font-semibold text-slate-600"
                     value={newDueDate}
                     onChange={(e) => setNewDueDate(e.target.value)}
                     required
@@ -478,7 +465,7 @@ export function Dashboard() {
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Categoria</label>
                   <select
-                    className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-bold bg-white text-slate-700"
+                    className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm font-bold bg-white text-slate-700"
                     value={newCategoryId}
                     onChange={(e) => setNewCategoryId(e.target.value)}
                   >
@@ -491,7 +478,7 @@ export function Dashboard() {
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Status</label>
                   <select
-                    className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-bold bg-white text-slate-700"
+                    className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm font-bold bg-white text-slate-700"
                     value={newStatus}
                     onChange={(e) => setNewStatus(e.target.value as 'PAID' | 'PENDING')}
                   >
@@ -511,7 +498,7 @@ export function Dashboard() {
                 </button>
                 <button
                   type="submit"
-                  className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white p-4 rounded-2xl font-extrabold shadow-lg shadow-orange-500/20 hover:shadow-orange-500/35 transition-all transform hover:-translate-y-0.5 active:translate-y-0 text-sm"
+                  className="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white p-4 rounded-2xl font-extrabold shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/35 transition-all transform hover:-translate-y-0.5 active:translate-y-0 text-sm"
                 >
                   Salvar Lançamento
                 </button>

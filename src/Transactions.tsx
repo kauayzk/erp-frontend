@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api } from './services/api';
 import { Receipt, Plus, Trash2, ArrowUpCircle, ArrowDownCircle, Building, User as UserIcon, Filter, Users } from 'lucide-react';
 
@@ -22,6 +22,7 @@ interface Transaction {
     createdAt: string;
     category?: Category | null;
     client?: Contact | null;
+    supplier?: Contact | null;
 }
 
 export function Transactions() {
@@ -30,7 +31,7 @@ export function Transactions() {
     const [clients, setClients] = useState<Contact[]>([]);
     const [suppliers, setSuppliers] = useState<Contact[]>([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
-    
+
     // Filtro Avançado por Tipo
     const [filterType, setFilterType] = useState<'all' | 'income' | 'outcome'>('all');
 
@@ -42,7 +43,7 @@ export function Transactions() {
     const [clientId, setClientId] = useState('');
     const [isPersonal, setIsPersonal] = useState(false);
 
-    const loadData = async (selectedType = filterType) => {
+    const loadData = useCallback(async (selectedType: 'all' | 'income' | 'outcome') => {
         const token = localStorage.getItem('token');
         try {
             let url = '/transactions';
@@ -63,11 +64,11 @@ export function Transactions() {
         } catch (error) {
             alert('Erro ao carregar movimentações financeiras.');
         }
-    };
+    }, []);
 
     useEffect(() => {
         loadData(filterType);
-    }, [filterType]);
+    }, [filterType, loadData]);
 
     const handleCreate = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -79,7 +80,8 @@ export function Transactions() {
                 amount: Number(amount),
                 type,
                 categoryId: categoryId || null,
-                clientId: clientId || null,
+                clientId: type === 'income' ? clientId || null : null,
+                supplierId: type === 'outcome' ? clientId || null : null,
                 isPersonal,
                 status: 'PAID'
             }, { headers: { Authorization: `Bearer ${token}` } });
@@ -91,7 +93,7 @@ export function Transactions() {
             setCategoryId('');
             setClientId('');
             setIsPersonal(false);
-            loadData();
+            loadData(filterType);
         } catch (error) {
             alert('Erro ao registrar transação.');
         }
@@ -102,7 +104,7 @@ export function Transactions() {
         const token = localStorage.getItem('token');
         try {
             await api.delete(`/transactions/${id}`, { headers: { Authorization: `Bearer ${token}` } });
-            loadData();
+            loadData(filterType);
         } catch (error) {
             alert('Erro ao excluir transação.');
         }
@@ -115,7 +117,7 @@ export function Transactions() {
         <div className="max-w-6xl mx-auto space-y-6 animate-fade-in">
             <div className="flex flex-col md:flex-row justify-between items-center gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="bg-orange-50 p-3 rounded-2xl text-orange-600 border border-orange-100">
+                  <div className="bg-emerald-50 p-3 rounded-2xl text-emerald-600 border border-emerald-100">
                     <Receipt size={24} />
                   </div>
                   <div>
@@ -125,7 +127,7 @@ export function Transactions() {
                 </div>
                 <button
                     onClick={() => setIsModalOpen(true)}
-                    className="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-5 py-3 rounded-2xl font-extrabold shadow-lg shadow-orange-500/20 hover:shadow-orange-500/35 transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-2 text-sm"
+                    className="bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white px-5 py-3 rounded-2xl font-extrabold shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/35 transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-2 text-sm"
                 >
                     <Plus size={18} />
                     Novo Lançamento
@@ -135,10 +137,10 @@ export function Transactions() {
             {/* Barra de Filtros Rápidos */}
             <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4 hover:shadow-md transition-all">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    <Filter size={16} className="text-orange-500" />
+                    <Filter size={16} className="text-emerald-500" />
                     <span>Filtrar por:</span>
                 </div>
-                
+
                 <div className="flex gap-2 w-full sm:w-auto">
                     <button
                         onClick={() => setFilterType('all')}
@@ -184,7 +186,7 @@ export function Transactions() {
                                             {t.isPersonal ? (
                                                 <span className="inline-flex items-center gap-1 text-[10px] font-black text-amber-700 bg-amber-50 border border-amber-100 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20 px-2.5 py-1.5 rounded-lg uppercase tracking-wider"><UserIcon size={10} /> Pessoal</span>
                                             ) : (
-                                                <span className="inline-flex items-center gap-1 text-[10px] font-black text-orange-700 bg-orange-50 border border-orange-100 dark:bg-orange-500/10 dark:text-orange-400 dark:border-orange-500/20 px-2.5 py-1.5 rounded-lg uppercase tracking-wider"><Building size={10} /> Empresa</span>
+                                                <span className="inline-flex items-center gap-1 text-[10px] font-black text-emerald-700 bg-emerald-50 border border-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20 px-2.5 py-1.5 rounded-lg uppercase tracking-wider"><Building size={10} /> Empresa</span>
                                             )}
                                         </div>
 
@@ -198,6 +200,12 @@ export function Transactions() {
                                                     <span className="flex items-center gap-1 text-[10px] font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/80 px-2 py-0.5 rounded">
                                                         <Users size={10} className="text-slate-400 dark:text-slate-500" />
                                                         {t.client.name}
+                                                    </span>
+                                                )}
+                                                {t.supplier && (
+                                                    <span className="flex items-center gap-1 text-[10px] font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/80 px-2 py-0.5 rounded">
+                                                        <Users size={10} className="text-slate-400 dark:text-slate-500" />
+                                                        {t.supplier.name}
                                                     </span>
                                                 )}
                                                 {t.category && (
@@ -240,17 +248,17 @@ export function Transactions() {
 
                             <div>
                                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Descrição *</label>
-                                <input type="text" placeholder="Ex: Pagamento de Energia" className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold" value={title} onChange={(e) => setTitle(e.target.value)} required />
+                                <input type="text" placeholder="Ex: Pagamento de Energia" className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm font-semibold" value={title} onChange={(e) => setTitle(e.target.value)} required />
                             </div>
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Valor (R$) *</label>
-                                    <input type="number" step="0.01" className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm font-semibold" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" required />
+                                    <input type="number" step="0.01" className="w-full border border-slate-200 p-3.5 rounded-2xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm font-semibold" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" required />
                                 </div>
                                 <div>
                                     <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Categoria</label>
-                                    <select className="w-full border border-slate-200 p-3.5 rounded-2xl bg-white text-slate-700 font-bold outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+                                    <select className="w-full border border-slate-200 p-3.5 rounded-2xl bg-white text-slate-700 font-bold outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
                                         <option value="">Nenhuma</option>
                                         {categories.filter(c => c.type === type).map(cat => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
                                     </select>
@@ -261,13 +269,13 @@ export function Transactions() {
                                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                                     {type === 'income' ? 'Cliente Relacionado' : 'Fornecedor Relacionado'}
                                 </label>
-                                <select 
-                                    className="w-full border border-slate-200 p-3.5 rounded-2xl bg-white text-slate-700 font-bold outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all text-sm" 
-                                    value={clientId} 
+                                <select
+                                    className="w-full border border-slate-200 p-3.5 rounded-2xl bg-white text-slate-700 font-bold outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all text-sm"
+                                    value={clientId}
                                     onChange={(e) => setClientId(e.target.value)}
                                 >
                                     <option value="">Nenhum contato</option>
-                                    {type === 'income' 
+                                    {type === 'income'
                                         ? clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)
                                         : suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)
                                     }
@@ -275,7 +283,7 @@ export function Transactions() {
                             </div>
 
                             <div className="p-4 border border-slate-200/60 rounded-2xl bg-slate-50/50 flex items-start gap-3">
-                                <input type="checkbox" id="personal" checked={isPersonal} onChange={(e) => setIsPersonal(e.target.checked)} className="mt-1 w-4 h-4 text-orange-500 rounded focus:ring-orange-500/15 border-slate-350 cursor-pointer" />
+                                <input type="checkbox" id="personal" checked={isPersonal} onChange={(e) => setIsPersonal(e.target.checked)} className="mt-1 w-4 h-4 text-emerald-500 rounded focus:ring-emerald-500/15 border-slate-350 cursor-pointer" />
                                 <label htmlFor="personal" className="text-xs text-slate-600 cursor-pointer font-semibold select-none leading-relaxed">
                                     <strong className="block text-slate-900 font-extrabold mb-0.5">Transação Pessoal (Pró-labore)</strong>
                                     Marque se este dinheiro saiu/entrou para uso pessoal, não para a loja.
@@ -284,7 +292,7 @@ export function Transactions() {
 
                             <div className="flex gap-4 pt-4">
                                 <button type="button" onClick={() => setIsModalOpen(false)} className="w-full bg-slate-100 text-slate-700 p-4 rounded-2xl font-bold hover:bg-slate-200 transition-all text-sm">Cancelar</button>
-                                <button type="submit" className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white p-4 rounded-2xl font-extrabold shadow-lg shadow-orange-500/20 hover:shadow-orange-500/35 transition-all transform hover:-translate-y-0.5 active:translate-y-0 text-sm">Salvar</button>
+                                <button type="submit" className="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white p-4 rounded-2xl font-extrabold shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/35 transition-all transform hover:-translate-y-0.5 active:translate-y-0 text-sm">Salvar</button>
                             </div>
                         </form>
                     </div>
